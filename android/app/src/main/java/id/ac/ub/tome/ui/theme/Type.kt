@@ -74,8 +74,14 @@ val Typography = Typography(
     ),
     titleSmall = TextStyle(
         fontFamily = InterFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 10.sp,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 17.sp,
+        lineHeight = 14.5.sp
+    ),
+    titleMedium = TextStyle(
+        fontFamily = InterFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
         lineHeight = 14.5.sp
     )
 )
@@ -91,4 +97,5 @@ object AppTextStyles {
     val descriptionSB = Typography.bodySmall.copy(
         fontWeight = FontWeight.SemiBold
     )
+    val bottomButton = Typography.titleMedium
 }
