@@ -36,8 +36,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import id.ac.ub.tome.shared_ui.BookCover
+import id.ac.ub.tome.shared_ui.BottomButton
+import id.ac.ub.tome.shared_ui.TopBar
+import id.ac.ub.tome.ui.theme.AccentGreenText
+import id.ac.ub.tome.ui.theme.AppTextStyles
+import id.ac.ub.tome.ui.theme.BgCream
+import id.ac.ub.tome.ui.theme.BorderSoft
+import id.ac.ub.tome.ui.theme.CardWhite
+import id.ac.ub.tome.ui.theme.ForestGreen
+import id.ac.ub.tome.ui.theme.ForestGreenLight
+import id.ac.ub.tome.ui.theme.InterFontFamily
+import id.ac.ub.tome.ui.theme.LoraFontFamily
+import id.ac.ub.tome.ui.theme.TextDark
+import id.ac.ub.tome.ui.theme.TextMuted
 import kotlin.math.roundToInt
 
+//data class ini hapus/ganti dengan data sungguhan. hanya dipakai untuk membuat UI
 data class ReadingProgressUiState(
     val bookTitle: String = "Seni Melambat",
     val author: String = "Ayu Lestari",
@@ -47,7 +62,7 @@ data class ReadingProgressUiState(
     val collectionLabel: String = "Koleksi pribadi",
     val currentPage: Int = 128,
     val isPaused: Boolean = true,
-    val lastSessionDate: String = "23 November 2026 · Sesi membaca",
+    val lastSessionDate: String = "23 November 2026 • Sesi membaca",
     val isFavorite: Boolean = true,
     val coverBgColor: Color = Color(0xFFC8D5B9),
     val coverAccentColor: Color = Color(0xFF3E5238)
@@ -61,21 +76,8 @@ data class ReadingProgressUiState(
         } else 0f
 }
 
-// Palet Warna Sesuai Desain
-private val BgCream = Color(0xFFF4F3EE)
-private val CardWhite = Color(0xFFFAF9F6)
-private val ForestGreen = Color(0xFF284B39)
-private val OliveBarActive = Color(0xFF6B8E4E)
-private val TrackGray = Color(0xFFE3E1D8)
-private val CircleStepBg = Color(0xFFEBEAE3)
-private val BadgeSage = Color(0xFFDCE2D5)
-private val ButtonDarkGreen = Color(0xFF21382D)
-private val BorderSoft = Color(0xFFE5E2D9)
-private val TextDark = Color(0xFF1E2421)
-private val TextMuted = Color(0xFF6E7570)
-
 @Composable
-fun ReadingProgressScreen(
+fun ProgresScreen(
     state: ReadingProgressUiState = ReadingProgressUiState(),
     onBackClick: () -> Unit = {},
     onFavoriteClick: () -> Unit = {},
@@ -86,15 +88,17 @@ fun ReadingProgressScreen(
     Scaffold(
         containerColor = BgCream,
         topBar = {
-            ReadingProgressTopBar(
+            TopBar(
+                title = "Progres Membaca",
+                adaFavorite = true,
                 isFavorite = state.isFavorite,
                 onBackClick = onBackClick,
                 onFavoriteClick = onFavoriteClick
             )
         },
         bottomBar = {
-            BottomPauseButton(
-                text = if (state.isPaused) "Jeda membaca" else "Lanjutkan membaca",
+            BottomButton(
+                title = if (state.isPaused) "Jeda membaca" else "Lanjutkan membaca",
                 onClick = onPauseReadingClick
             )
         }
@@ -141,7 +145,7 @@ fun ReadingProgressScreen(
             // Pill Auto-Save
             Surface(
                 shape = CircleShape,
-                color = BadgeSage
+                color = ForestGreenLight
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp),
@@ -157,7 +161,8 @@ fun ReadingProgressScreen(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Halaman ${state.currentPage} tersimpan otomatis",
-                        fontSize = 12.5.sp,
+                        fontFamily = InterFontFamily,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
                         color = TextDark
                     )
@@ -168,8 +173,7 @@ fun ReadingProgressScreen(
 
             Text(
                 text = "Kembali nanti? Lanjut dari halaman ${state.currentPage}.",
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.Medium,
+                style = AppTextStyles.description,
                 color = TextDark,
                 textAlign = TextAlign.Center
             )
@@ -178,55 +182,13 @@ fun ReadingProgressScreen(
 
             Text(
                 text = state.lastSessionDate,
-                fontSize = 12.sp,
+                fontFamily = InterFontFamily,
+                fontSize = 10.sp,
                 color = TextMuted,
                 textAlign = TextAlign.Center
             )
 
             Spacer(modifier = Modifier.height(20.dp))
-        }
-    }
-}
-
-@Composable
-private fun ReadingProgressTopBar(
-    isFavorite: Boolean,
-    onBackClick: () -> Unit,
-    onFavoriteClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBackClick) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                    contentDescription = "Kembali",
-                    tint = TextDark,
-                    modifier = Modifier.size(26.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = "Progres membaca",
-                fontSize = 16.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = TextDark
-            )
-        }
-
-        IconButton(onClick = onFavoriteClick) {
-            Icon(
-                imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                contentDescription = "Favorit",
-                tint = if (isFavorite) ForestGreen else TextMuted,
-                modifier = Modifier.size(22.dp)
-            )
         }
     }
 }
@@ -244,13 +206,11 @@ private fun BookHeaderCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .height(IntrinsicSize.Min)
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            BookCoverSmall(
-                title = state.bookTitle,
-                author = state.author.uppercase(),
-                imprint = state.imprint,
+            BookCover(
                 bgColor = state.coverBgColor,
                 accentColor = state.coverAccentColor
             )
@@ -259,12 +219,12 @@ private fun BookHeaderCard(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
                     text = state.bookTitle,
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 21.sp,
+                    fontFamily = LoraFontFamily,
+                    fontSize = 19.sp,
                     color = TextDark,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -272,7 +232,7 @@ private fun BookHeaderCard(
 
                 Text(
                     text = state.author,
-                    fontSize = 13.5.sp,
+                    style = AppTextStyles.description,
                     color = TextMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -280,23 +240,24 @@ private fun BookHeaderCard(
 
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = BadgeSage,
-                    modifier = Modifier.padding(top = 2.dp)
+                    color = ForestGreenLight,
+//                    modifier = Modifier.padding(top = 2.dp)
                 ) {
                     Text(
                         text = state.statusBadge,
-                        fontSize = 11.5.sp,
+                        fontFamily = InterFontFamily,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
                         color = ForestGreen,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
                     )
                 }
 
                 Text(
-                    text = "${state.totalPages} halaman · ${state.collectionLabel}",
-                    fontSize = 11.5.sp,
-                    color = TextMuted,
-                    modifier = Modifier.padding(top = 2.dp)
+                    text = "${state.totalPages} halaman",
+                    fontFamily = InterFontFamily,
+                    fontSize = 10.sp,
+                    color = TextMuted
                 )
             }
         }
@@ -329,13 +290,12 @@ private fun CurrentPageControlCard(
         ) {
             Text(
                 text = "HALAMAN SAAT INI",
-                fontSize = 11.sp,
+                fontFamily = InterFontFamily,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.3.sp,
-                color = TextMuted
+                letterSpacing = 1.45.sp,
+                color = ForestGreen
             )
-
-            Spacer(modifier = Modifier.height(14.dp))
 
             // Baris Tombol <- , Angka Halaman Besar, dan Tombol ->
             Row(
@@ -349,7 +309,7 @@ private fun CurrentPageControlCard(
                         .clip(CircleShape)
                         .clickable(enabled = currentPage > 1, onClick = onDecrement),
                     shape = CircleShape,
-                    color = CircleStepBg
+                    color = ForestGreenLight
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -363,9 +323,10 @@ private fun CurrentPageControlCard(
 
                 Text(
                     text = currentPage.toString(),
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 58.sp,
-                    lineHeight = 62.sp,
+                    fontFamily = LoraFontFamily,
+                    fontSize = 64.sp,
+                    lineHeight = 1.45.sp,
+                    fontWeight = FontWeight.Normal,
                     color = ForestGreen
                 )
 
@@ -375,7 +336,7 @@ private fun CurrentPageControlCard(
                         .clip(CircleShape)
                         .clickable(enabled = currentPage < totalPages, onClick = onIncrement),
                     shape = CircleShape,
-                    color = CircleStepBg
+                    color = ForestGreenLight
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -388,12 +349,11 @@ private fun CurrentPageControlCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
             Text(
                 text = "dari $totalPages halaman",
-                fontSize = 13.5.sp,
-                color = TextMuted
+                fontFamily = InterFontFamily,
+                fontSize = 12.sp,
+                color = ForestGreen
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -401,11 +361,12 @@ private fun CurrentPageControlCard(
             // Badge Persentase Selesai
             Surface(
                 shape = CircleShape,
-                color = BadgeSage
+                color = ForestGreenLight
             ) {
                 Text(
                     text = "$completionPercentage% selesai",
-                    fontSize = 12.sp,
+                    fontFamily = InterFontFamily,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = ForestGreen,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
@@ -446,13 +407,13 @@ private fun CurrentPageControlCard(
                 ) {
                     val activeWidth = size.width * progressFraction
                     drawRoundRect(
-                        color = TrackGray,
+                        color = ForestGreenLight,
                         topLeft = Offset.Zero,
                         size = Size(size.width, size.height),
                         cornerRadius = CornerRadius(size.height / 2, size.height / 2)
                     )
                     drawRoundRect(
-                        color = OliveBarActive,
+                        color = ForestGreen,
                         topLeft = Offset.Zero,
                         size = Size(activeWidth, size.height),
                         cornerRadius = CornerRadius(size.height / 2, size.height / 2)
@@ -480,8 +441,6 @@ private fun CurrentPageControlCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
-
             // Label Batas Bawah & Kanan Slider
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -489,12 +448,14 @@ private fun CurrentPageControlCard(
             ) {
                 Text(
                     text = "1",
-                    fontSize = 11.5.sp,
+                    fontFamily = InterFontFamily,
+                    fontSize = 11.sp,
                     color = TextMuted
                 )
                 Text(
                     text = totalPages.toString(),
-                    fontSize = 11.5.sp,
+                    fontFamily = InterFontFamily,
+                    fontSize = 11.sp,
                     color = TextMuted
                 )
             }
@@ -503,107 +464,11 @@ private fun CurrentPageControlCard(
 
             Text(
                 text = "Geser penanda mengikuti bacaanmu",
-                fontSize = 12.sp,
+                fontFamily = InterFontFamily,
+                fontSize = 11.sp,
                 color = TextMuted,
                 textAlign = TextAlign.Center
             )
-        }
-    }
-}
-
-@Composable
-private fun BottomPauseButton(
-    text: String,
-    onClick: () -> Unit
-) {
-    Surface(
-        color = BgCream,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 14.dp)
-        ) {
-            Button(
-                onClick = onClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = ButtonDarkGreen,
-                    contentColor = Color.White
-                )
-            ) {
-                Text(
-                    text = text,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun BookCoverSmall(
-    title: String,
-    author: String,
-    imprint: String,
-    bgColor: Color,
-    accentColor: Color
-) {
-    Surface(
-        modifier = Modifier
-            .width(68.dp)
-            .height(94.dp),
-        shape = RoundedCornerShape(6.dp),
-        color = bgColor
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(7.dp),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = imprint,
-                fontSize = 5.5.sp,
-                lineHeight = 6.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = accentColor.copy(alpha = 0.8f),
-                maxLines = 1
-            )
-
-            Text(
-                text = title,
-                fontFamily = FontFamily.Serif,
-                fontSize = 10.5.sp,
-                lineHeight = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = accentColor,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Box(
-                    modifier = Modifier
-                        .width(14.dp)
-                        .height(1.dp)
-                        .background(accentColor.copy(alpha = 0.6f))
-                )
-                Text(
-                    text = author,
-                    fontSize = 5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = accentColor.copy(alpha = 0.75f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
         }
     }
 }
