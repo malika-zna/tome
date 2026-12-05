@@ -19,6 +19,7 @@ tome/
 └── android/            # Project Android Studio
     └── app/src/main/java/id.ac.ub.tome/
         ├── model/                     # shared data class
+        ├── navigation/                # navigasi aplikasi
         ├── network/                   # shared koneksi Retrofit ke Server
         │   └── RetrofitClient.kt
         ├── shared_ui/                 # shared UI component
