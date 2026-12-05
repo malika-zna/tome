@@ -18,13 +18,14 @@ tome/
 │   └── server.js
 └── android/            # Project Android Studio
     └── app/src/main/java/id.ac.ub.tome/
+        ├── model/               # shared data class
         ├── network/             # shared koneksi Retrofit ke Server
         │   └── RetrofitClient.kt
         ├── navigation/          # shared component (bottom nav bar)
         ├── buka_riwayat/        # [1] Use Case Buka buku & riwayat
-        │   ├── model/
-        │   ├── remote/
-        │   └── ui/
+        │   ├── model/           # data class khusus kalau ada
+        │   ├── remote/          # interface API
+        │   └── ui/              # viewmodel dan view
         ├── favorit_bulanan/     # [2] Use Case Favorit & dibaca 1 bulan terakhir
         │   ├── model/
         │   ├── remote/
@@ -101,25 +102,22 @@ Server berjalan di http://localhost:3000/api/ (dan http://0.0.0.0:3000/api/ agar
 
 - Tunggu Gradle Sync selesai.
 
-<!-- - Pastikan izin internet dan konfigurasi cleartext (untuk pengembangan lokal) sudah diatur:
+- Sesuaikan BASE_URL pada Retrofit client:
 
-<uses-permission android:name="android.permission.INTERNET" /> di AndroidManifest.xml.
+    - Emulator Android: `http://10.0.2.2:3000/api/`
 
-network_security_config.xml mengizinkan 10.0.2.2 (untuk emulator) atau alamat IP LAN komputer (untuk HP fisik).
+    - HP fisik: `http://<IP-LAN-KOMPUTER>:3000/api/`
 
-Sesuaikan BASE_URL pada Retrofit client:
+- Jika memakai HP fisik, tambahkan IP LAN komputer di `network_security_config.xml` (jangan menghapus IP lain yang sudah ada di sana)
 
-Emulator Android: http://10.0.2.2:3000/api/
+- Jalankan aplikasi di emulator atau perangkat fisik.
 
-HP fisik (1 Wi-Fi): http://<IP-LAN-KOMPUTER>:3000/api/
+## Aturan Kerja Tim
 
-Jalankan aplikasi di emulator atau perangkat fisik.
+- Jika menambah variabel lingkungan baru di `server.js`, perbarui juga `server/.env.example` agar anggota tim tahu variabel yang diperlukan.
 
-Aturan Kerja Tim & Keamanan Git
-Jangan commit file sensitif atau hasil build: pastikan server/.env, server/node_modules/, android/local.properties, android/.gradle/, dan folder build/ diabaikan oleh .gitignore.
+- Kerjakan fitur di folder use case yang sudah disediakan.
 
-Gunakan .env.example: jika menambah variabel lingkungan baru di server.js, perbarui juga server/.env.example agar anggota tim tahu variabel yang diperlukan.
-
-Gunakan branch per fitur: buat branch terpisah saat mengerjakan fitur atau perbaikan agar riwayat Git tetap rapi. -->
+- Buat branch **terpisah** saat mengerjakan fitur atau perbaikan supaya history Git rapi.
 
 
