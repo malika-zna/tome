@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Hanya untuk development. Jangan dibawa ke produksi. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- Alias emulator Android untuk localhost milik komputer Anda -->
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <!-- Jika memakai HP fisik, tambahkan IP LAN komputer Anda, misalnya: -->
+        <domain includeSubdomains="false">192.168.18.124</domain>
+        <domain includeSubdomains="false">192.168.137.1</domain>
+    </domain-config>
+</network-security-config>

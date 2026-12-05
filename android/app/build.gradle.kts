@@ -36,6 +36,17 @@ android {
 }
 
 dependencies {
+    // Retrofit + konversi JSON (Gson)
+    implementation("com.squareup.retrofit2:retrofit:3.0.0")
+    implementation("com.squareup.retrofit2:converter-gson:3.0.0")
+
+    // Logging HTTP request/response di Logcat
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
+
+    // ViewModel untuk Compose dan collectAsStateWithLifecycle
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
