@@ -11,6 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import id.ac.ub.tome.fitur_buka_riwayat.ui.LastBookmarkScreen
+import id.ac.ub.tome.fitur_buka_riwayat.ui.RiwayatScreen
+import id.ac.ub.tome.fitur_progres_halaman.ui.ReadingProgressScreen
 import id.ac.ub.tome.ui.theme.TOMETheme
 
 class MainActivity : ComponentActivity() {
@@ -20,20 +23,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             TOMETheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+                    RiwayatScreen (
+
                     )
                 }
             }
         }
     }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
 }
