@@ -32,16 +32,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import id.ac.ub.tome.fitur_buka_riwayat.ui.BottomNavTab
+import id.ac.ub.tome.ui.theme.BorderSoft
+import id.ac.ub.tome.ui.theme.CardWhite
+import id.ac.ub.tome.ui.theme.ForestGreenLight
+import id.ac.ub.tome.ui.theme.InterFontFamily
+import id.ac.ub.tome.ui.theme.TextDark
+import id.ac.ub.tome.ui.theme.TextMuted
 
-private val BgCream = Color(0xFFF4F3EE)
-private val CardWhite = Color(0xFFFAF9F6)
-private val ForestGreen = Color(0xFF284B39)
-private val ForestGreenLight = Color(0xFFDCE4DC)
-private val BorderSoft = Color(0xFFE5E2D9)
-private val TextDark = Color(0xFF1E2421)
-private val TextMuted = Color(0xFF6E7570)
-private val AccentGreenText = Color(0xFF355E49)
+enum class BottomNavTab(val label: String) {
+    HOME("Beranda"),
+    COLLECTION("Koleksi"),
+    FAVORITE("Favorit"),
+    HISTORY("Riwayat")
+}
 
 @Composable
 fun BottomNav (
@@ -57,7 +60,7 @@ fun BottomNav (
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(vertical = 8.dp),
+                .padding(top = 8.dp, bottom = 24.dp),
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -79,7 +82,7 @@ fun BottomNav (
                 ) {
                     Box(
                         modifier = Modifier
-                            .width(56.dp)
+                            .width(50.dp)
                             .height(30.dp)
                             .clip(CircleShape)
                             .background(if (isSelected) ForestGreenLight else Color.Transparent),
@@ -92,10 +95,10 @@ fun BottomNav (
                             modifier = Modifier.size(20.dp)
                         )
                     }
-                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = tab.label,
-                        fontSize = 11.5.sp,
+                        fontFamily = InterFontFamily,
+                        fontSize = 10.sp,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (isSelected) TextDark else TextMuted
                     )
