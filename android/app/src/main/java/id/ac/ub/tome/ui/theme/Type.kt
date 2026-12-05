@@ -97,5 +97,11 @@ object AppTextStyles {
     val descriptionSB = Typography.bodySmall.copy(
         fontWeight = FontWeight.SemiBold
     )
+    val descriptionM = Typography.bodySmall.copy(
+        fontWeight = FontWeight.Medium
+    )
     val bottomButton = Typography.titleMedium
+    val formText = Typography.titleMedium.copy(
+        fontWeight = FontWeight.Normal
+    )
 }
