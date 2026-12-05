@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import id.ac.ub.tome.fitur_progres_halaman.ui.ProgresScreen
+import id.ac.ub.tome.navigation.TomeNavGraph
 import id.ac.ub.tome.ui.theme.TOMETheme
 
 class MainActivity : ComponentActivity() {
@@ -17,9 +18,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             TOMETheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ProgresScreen (
-
-                    )
+                    TomeNavGraph()
                 }
             }
         }

@@ -28,9 +28,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import id.ac.ub.tome.ui.theme.BgCream
 import id.ac.ub.tome.ui.theme.BorderSoft
 import id.ac.ub.tome.ui.theme.CardWhite
 import id.ac.ub.tome.ui.theme.ForestGreenLight
@@ -38,21 +40,28 @@ import id.ac.ub.tome.ui.theme.InterFontFamily
 import id.ac.ub.tome.ui.theme.TextDark
 import id.ac.ub.tome.ui.theme.TextMuted
 
-enum class BottomNavTab(val label: String) {
-    HOME("Beranda"),
-    COLLECTION("Koleksi"),
-    FAVORITE("Favorit"),
-    HISTORY("Riwayat")
-}
+data class BottomNavItem(
+    val route: Any,
+    val label: String,
+    val icon: ImageVector
+)
 
+//enum class BottomNavTab(val label: String) {
+//    HOME("Beranda"),
+//    COLLECTION("Koleksi"),
+//    FAVORITE("Favorit"),
+//    HISTORY("Riwayat")
+//}
+//
 @Composable
 fun BottomNav (
-    selectedTab: BottomNavTab,
-    onTabSelected: (BottomNavTab) -> Unit
+    items: List<BottomNavItem>,
+    currentRoute: Any?,
+    onNavigate: (Any) -> Unit
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = CardWhite,
+        color = BgCream,
         border = BorderStroke(1.dp, BorderSoft.copy(alpha = 0.6f))
     ) {
         Row(
@@ -63,19 +72,13 @@ fun BottomNav (
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            BottomNavTab.entries.forEach { tab ->
-                val isSelected = tab == selectedTab
-                val icon = when (tab) {
-                    BottomNavTab.HOME -> Icons.Outlined.Home
-                    BottomNavTab.COLLECTION -> Icons.Outlined.CollectionsBookmark
-                    BottomNavTab.FAVORITE -> Icons.Outlined.FavoriteBorder
-                    BottomNavTab.HISTORY -> Icons.Outlined.Schedule
-                }
+            items.forEach { item ->
+                val isSelected = item.route == currentRoute
 
                 Column(
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
-                        .clickable { onTabSelected(tab) }
+                        .clickable { onNavigate(item.route) }
                         .padding(horizontal = 16.dp, vertical = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -88,14 +91,14 @@ fun BottomNav (
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = icon,
-                            contentDescription = tab.label,
+                            imageVector = item.icon,
+                            contentDescription = item.label,
                             tint = if (isSelected) TextDark else TextMuted,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                     Text(
-                        text = tab.label,
+                        text = item.label,
                         fontFamily = InterFontFamily,
                         fontSize = 10.sp,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,

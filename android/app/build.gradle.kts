@@ -1,4 +1,5 @@
 plugins {
+    kotlin("plugin.serialization") version "2.0.21"
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
@@ -36,6 +37,10 @@ android {
 }
 
 dependencies {
+    implementation("androidx.navigation:navigation-compose:2.10.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation("androidx.compose.material:material-icons-extended:1.6.0")
+
     implementation("androidx.compose.material:material-icons-extended")
     // Retrofit + konversi JSON (Gson)
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
