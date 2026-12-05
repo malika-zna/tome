@@ -21,7 +21,7 @@ tome/
         ├── model/                     # shared data class
         ├── network/                   # shared koneksi Retrofit ke Server
         │   └── RetrofitClient.kt
-        ├── navigation/                # shared component (bottom nav bar)
+        ├── shared_ui/                 # shared UI component
         ├── fitur_buka_riwayat/        # [1] Use Case Buka buku & riwayat
         │   ├── model/                 # data class khusus kalau ada
         │   ├── remote/                # interface API
