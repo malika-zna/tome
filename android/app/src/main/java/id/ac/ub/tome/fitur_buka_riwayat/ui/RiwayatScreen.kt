@@ -23,13 +23,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ac.ub.tome.navigation.BottomNav
+import id.ac.ub.tome.navigation.BottomNavTab
+import id.ac.ub.tome.ui.theme.AppTextStyles
+import id.ac.ub.tome.ui.theme.InterFontFamily
+import id.ac.ub.tome.ui.theme.LoraFontFamily
 
-enum class BottomNavTab(val label: String) {
-    HOME("Beranda"),
-    COLLECTION("Koleksi"),
-    FAVORITE("Favorit"),
-    HISTORY("Riwayat")
-}
 
 data class ReadingHistoryItem(
     val id: String,
@@ -145,24 +143,19 @@ fun RiwayatScreen(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = "JEJAK HALAMANMU",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.2.sp,
+                        style = AppTextStyles.subtitle,
                         color = TextMuted
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "Setiap progres, tercatat.",
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 30.sp,
-                        lineHeight = 36.sp,
-                        fontWeight = FontWeight.Normal,
+                        style = AppTextStyles.headline,
                         color = TextDark
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "Riwayat bertambah saat kamu menyimpan progres.",
-                        fontSize = 14.sp,
+                        style = AppTextStyles.description,
                         color = TextMuted
                     )
                 }
@@ -189,8 +182,7 @@ fun RiwayatScreen(
                 item(key = section.dateHeader) {
                     Text(
                         text = section.dateHeader,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        style = AppTextStyles.descriptionSB,
                         color = TextDark,
                         modifier = Modifier.padding(top = 4.dp)
                     )
@@ -239,13 +231,12 @@ private fun FilterDropdownChip(
                 Icon(
                     imageVector = Icons.Outlined.CalendarToday,
                     contentDescription = null,
-                    tint = TextMuted,
+                    tint = TextDark,
                     modifier = Modifier.size(18.dp)
                 )
                 Text(
                     text = label,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium,
+                    style = AppTextStyles.descriptionSB,
                     color = TextDark
                 )
             }
@@ -282,14 +273,15 @@ private fun ReadingSummaryCard(
             ) {
                 Text(
                     text = "$booksCount buku",
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 26.sp,
+                    fontFamily = LoraFontFamily,
+                    fontSize = 24.sp,
                     color = Color.White
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "dibaca bulan ini",
-                    fontSize = 12.sp,
+                    fontFamily = InterFontFamily,
+                    fontSize = 10.sp,
                     color = Color.White.copy(alpha = 0.78f)
                 )
             }
@@ -311,14 +303,15 @@ private fun ReadingSummaryCard(
             ) {
                 Text(
                     text = "$pagesCount",
-                    fontFamily = FontFamily.Serif,
+                    fontFamily = LoraFontFamily,
                     fontSize = 26.sp,
                     color = Color.White
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "halaman tercatat",
-                    fontSize = 12.sp,
+                    fontFamily = InterFontFamily,
+                    fontSize = 10.sp,
                     color = Color.White.copy(alpha = 0.78f)
                 )
             }
@@ -348,9 +341,6 @@ private fun ReadingHistoryCard(
         ) {
             // Cover Buku Bergaya Minimalis
             BookCoverPlaceholder(
-                title = item.title,
-                author = item.author,
-                imprint = item.imprint,
                 bgColor = item.coverBgColor,
                 accentColor = item.coverAccentColor
             )
@@ -360,30 +350,29 @@ private fun ReadingHistoryCard(
             // Informasi Buku & Progres
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
                     text = item.title,
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 19.sp,
+                    fontFamily = LoraFontFamily,
+                    fontSize = 16.sp,
                     color = TextDark,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 
                 Text(
-                    text = "${item.time}  ·  ${item.progressText}",
-                    fontSize = 12.sp,
+                    text = "${item.time}  •  ${item.progressText}",
+                    fontFamily = InterFontFamily,
+                    fontSize = 10.sp,
                     color = TextMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 
-                Spacer(modifier = Modifier.height(2.dp))
-
                 Text(
                     text = item.statusText,
-                    fontSize = 12.5.sp,
+                    fontFamily = InterFontFamily,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
                     color = if (item.isCompleted) AccentGreenText else TextDark
                 )
@@ -391,12 +380,12 @@ private fun ReadingHistoryCard(
 
             // Ikon Centang Jika Selesai Dibaca
             if (item.isCompleted) {
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(4.dp))
                 Icon(
                     imageVector = Icons.Rounded.Check,
                     contentDescription = "Selesai dibaca",
-                    tint = TextMuted,
-                    modifier = Modifier.size(18.dp)
+                    tint = AccentGreenText,
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
@@ -405,14 +394,12 @@ private fun ReadingHistoryCard(
 
 @Composable
 private fun BookCoverPlaceholder(
-    title: String,
-    author: String,
-    imprint: String,
     bgColor: Color,
-    accentColor: Color
+    accentColor: Color,
+    modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = Modifier
+        modifier = modifier
             .width(56.dp)
             .height(78.dp),
         shape = RoundedCornerShape(6.dp),
@@ -421,45 +408,31 @@ private fun BookCoverPlaceholder(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(6.dp),
+                .padding(horizontal = 10.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = imprint,
-                fontSize = 5.sp,
-                lineHeight = 6.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = accentColor.copy(alpha = 0.8f),
-                maxLines = 1
-            )
-
-            Text(
-                text = title,
-                fontFamily = FontFamily.Serif,
-                fontSize = 9.sp,
-                lineHeight = 10.sp,
-                fontWeight = FontWeight.Medium,
-                color = accentColor,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 Box(
                     modifier = Modifier
-                        .width(12.dp)
-                        .height(1.dp)
-                        .background(accentColor.copy(alpha = 0.6f))
+                        .fillMaxWidth(0.75f)
+                        .height(2.dp)
+                        .background(accentColor.copy(alpha = 0.55f))
                 )
-                Text(
-                    text = author,
-                    fontSize = 4.5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = accentColor.copy(alpha = 0.75f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.5f)
+                        .height(2.dp)
+                        .background(accentColor.copy(alpha = 0.55f))
                 )
             }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.45f)
+                    .height(2.dp)
+                    .background(accentColor.copy(alpha = 0.35f))
+            )
         }
     }
 }
