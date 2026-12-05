@@ -17,13 +17,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import id.ac.ub.tome.navigation.BottomNav
-import id.ac.ub.tome.navigation.BottomNavTab
+import id.ac.ub.tome.shared_ui.BookCover
+import id.ac.ub.tome.shared_ui.BottomNav
+import id.ac.ub.tome.shared_ui.BottomNavTab
 import id.ac.ub.tome.ui.theme.AppTextStyles
 import id.ac.ub.tome.ui.theme.InterFontFamily
 import id.ac.ub.tome.ui.theme.LoraFontFamily
@@ -336,11 +336,11 @@ private fun ReadingHistoryCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .height(IntrinsicSize.Min)
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Cover Buku Bergaya Minimalis
-            BookCoverPlaceholder(
+            BookCover(
                 bgColor = item.coverBgColor,
                 accentColor = item.coverAccentColor
             )
@@ -388,51 +388,6 @@ private fun ReadingHistoryCard(
                     modifier = Modifier.size(20.dp)
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun BookCoverPlaceholder(
-    bgColor: Color,
-    accentColor: Color,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier
-            .width(56.dp)
-            .height(78.dp),
-        shape = RoundedCornerShape(6.dp),
-        color = bgColor
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 10.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.75f)
-                        .height(2.dp)
-                        .background(accentColor.copy(alpha = 0.55f))
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.5f)
-                        .height(2.dp)
-                        .background(accentColor.copy(alpha = 0.55f))
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(0.45f)
-                    .height(2.dp)
-                    .background(accentColor.copy(alpha = 0.35f))
-            )
         }
     }
 }

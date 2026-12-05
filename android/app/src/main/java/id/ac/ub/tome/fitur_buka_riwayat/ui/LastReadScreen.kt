@@ -23,6 +23,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import id.ac.ub.tome.shared_ui.BookCover
+import id.ac.ub.tome.shared_ui.BottomButton
+import id.ac.ub.tome.shared_ui.TopBar
+import id.ac.ub.tome.ui.theme.AppTextStyles
+import id.ac.ub.tome.ui.theme.BgCream
+import id.ac.ub.tome.ui.theme.BorderSoft
+import id.ac.ub.tome.ui.theme.CardWhite
+import id.ac.ub.tome.ui.theme.ForestGreen
+import id.ac.ub.tome.ui.theme.ForestGreenLight
+import id.ac.ub.tome.ui.theme.InterFontFamily
+import id.ac.ub.tome.ui.theme.LoraFontFamily
+import id.ac.ub.tome.ui.theme.TextDark
+import id.ac.ub.tome.ui.theme.TextMuted
 
 data class BookmarkDetailUiState(
     val bookTitle: String = "Seni Melambat",
@@ -32,7 +45,7 @@ data class BookmarkDetailUiState(
     val totalPages: Int = 320,
     val collectionLabel: String = "Koleksi pribadi",
     val lastPage: Int = 128,
-    val lastSessionDate: String = "23 November 2026 · Sesi membaca",
+    val lastSessionDate: String = "Sesi membaca terakhir • 23 November 2026",
     val isFavorite: Boolean = true,
     val coverBgColor: Color = Color(0xFFC8D5B9),
     val coverAccentColor: Color = Color(0xFF3E5238)
@@ -41,19 +54,8 @@ data class BookmarkDetailUiState(
         get() = if (totalPages > 0) ((lastPage.toFloat() / totalPages) * 100).toInt() else 0
 }
 
-// Palet Warna Sesuai Desain
-private val BgCream = Color(0xFFF4F3EE)
-private val CardWhite = Color(0xFFFAF9F6)
-private val ForestGreen = Color(0xFF284B39)
-private val BadgeSage = Color(0xFFDCE2D5)
-private val ButtonDarkGreen = Color(0xFF21382D)
-private val BorderSoft = Color(0xFFE5E2D9)
-private val TextDark = Color(0xFF1E2421)
-private val TextMuted = Color(0xFF6E7570)
-private val MintAccent = Color(0xFFA7D7B8)
-
 @Composable
-fun LastBookmarkScreen(
+fun LastReadScreen(
     state: BookmarkDetailUiState = BookmarkDetailUiState(),
     onBackClick: () -> Unit = {},
     onFavoriteClick: () -> Unit = {},
@@ -62,14 +64,17 @@ fun LastBookmarkScreen(
     Scaffold(
         containerColor = BgCream,
         topBar = {
-            LastBookmarkTopBar(
+            TopBar(
                 isFavorite = state.isFavorite,
                 onBackClick = onBackClick,
-                onFavoriteClick = onFavoriteClick
+                title = "Penanda Terakhir",
+                adaFavorite = true,
+                onFavoriteClick = { },
             )
         },
         bottomBar = {
-            BottomContinueButton(
+            BottomButton(
+                title = "Lanjutkan membaca",
                 onClick = onContinueReadingClick
             )
         }
@@ -92,10 +97,7 @@ fun LastBookmarkScreen(
             // Headline Editorial
             Text(
                 text = "Jeda sejenak,\nceritamu tetap di sini.",
-                fontFamily = FontFamily.Serif,
-                fontSize = 32.sp,
-                lineHeight = 38.sp,
-                fontWeight = FontWeight.Normal,
+                style = AppTextStyles.headline,
                 color = TextDark,
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth()
@@ -126,8 +128,7 @@ fun LastBookmarkScreen(
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "Progres tersimpan otomatis",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
+                    style = AppTextStyles.descriptionSB,
                     color = TextDark
                 )
             }
@@ -136,7 +137,7 @@ fun LastBookmarkScreen(
 
             Text(
                 text = "Lanjutkan tepat dari halaman yang sama.",
-                fontSize = 13.5.sp,
+                style = AppTextStyles.description,
                 color = TextMuted,
                 textAlign = TextAlign.Center
             )
@@ -145,55 +146,13 @@ fun LastBookmarkScreen(
 
             Text(
                 text = state.lastSessionDate,
-                fontSize = 12.sp,
-                color = TextMuted.copy(alpha = 0.85f),
+                fontFamily = InterFontFamily,
+                fontSize = 10.sp,
+                color = TextMuted,
                 textAlign = TextAlign.Center
             )
 
             Spacer(modifier = Modifier.height(24.dp))
-        }
-    }
-}
-
-@Composable
-private fun LastBookmarkTopBar(
-    isFavorite: Boolean,
-    onBackClick: () -> Unit,
-    onFavoriteClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBackClick) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                    contentDescription = "Kembali",
-                    tint = TextDark,
-                    modifier = Modifier.size(26.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = "Penanda terakhir",
-                fontSize = 16.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = TextDark
-            )
-        }
-
-        IconButton(onClick = onFavoriteClick) {
-            Icon(
-                imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                contentDescription = "Favorit",
-                tint = if (isFavorite) ForestGreen else TextMuted,
-                modifier = Modifier.size(22.dp)
-            )
         }
     }
 }
@@ -211,13 +170,11 @@ private fun BookSummaryInfoCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .height(IntrinsicSize.Min)
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            BookCoverThumbnail(
-                title = state.bookTitle,
-                author = state.author.uppercase(),
-                imprint = state.imprint,
+            BookCover(
                 bgColor = state.coverBgColor,
                 accentColor = state.coverAccentColor
             )
@@ -226,12 +183,12 @@ private fun BookSummaryInfoCard(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
                     text = state.bookTitle,
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 21.sp,
+                    fontFamily = LoraFontFamily,
+                    fontSize = 19.sp,
                     color = TextDark,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -239,7 +196,7 @@ private fun BookSummaryInfoCard(
 
                 Text(
                     text = state.author,
-                    fontSize = 13.5.sp,
+                    style = AppTextStyles.description,
                     color = TextMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -247,23 +204,24 @@ private fun BookSummaryInfoCard(
 
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = BadgeSage,
-                    modifier = Modifier.padding(top = 2.dp)
+                    color = ForestGreenLight,
+//                    modifier = Modifier.padding(top = 2.dp)
                 ) {
                     Text(
                         text = state.statusBadge,
-                        fontSize = 11.5.sp,
+                        fontFamily = InterFontFamily,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
                         color = ForestGreen,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
                     )
                 }
 
                 Text(
-                    text = "${state.totalPages} halaman · ${state.collectionLabel}",
-                    fontSize = 11.5.sp,
-                    color = TextMuted,
-                    modifier = Modifier.padding(top = 2.dp)
+                    text = "${state.totalPages} halaman",
+                    fontFamily = InterFontFamily,
+                    fontSize = 10.sp,
+                    color = TextMuted
                 )
             }
         }
@@ -279,143 +237,64 @@ private fun LastPageHighlightCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        color = ForestGreen
+        color = CardWhite
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 32.dp, horizontal = 24.dp),
+                .padding(top = 18.dp, bottom = 32.dp, start = 24.dp, end = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = "HALAMAN TERAKHIR",
-                fontSize = 11.sp,
+                fontFamily = InterFontFamily,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.4.sp,
-                color = Color.White.copy(alpha = 0.72f)
+                letterSpacing = 1.45.sp,
+                color = ForestGreen
             )
-
-            Spacer(modifier = Modifier.height(14.dp))
 
             Text(
                 text = lastPage.toString(),
-                fontFamily = FontFamily.Serif,
-                fontSize = 60.sp,
-                lineHeight = 64.sp,
+                fontFamily = LoraFontFamily,
+                fontSize = 64.sp,
+                lineHeight = 1.45.sp,
                 fontWeight = FontWeight.Normal,
-                color = Color.White
+                color = ForestGreen
             )
-
-            Spacer(modifier = Modifier.height(10.dp))
 
             Text(
                 text = "dari $totalPages halaman",
-                fontSize = 13.5.sp,
-                color = Color.White.copy(alpha = 0.78f)
+                fontSize = 12.sp,
+                color = ForestGreen
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
                 text = "$completionPercentage% selesai",
-                fontSize = 13.sp,
+                fontFamily = InterFontFamily,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = MintAccent
+                color = ForestGreen
             )
-        }
-    }
-}
 
-@Composable
-private fun BottomContinueButton(
-    onClick: () -> Unit
-) {
-    Surface(
-        color = BgCream,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 14.dp)
-        ) {
-            Button(
-                onClick = onClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = ButtonDarkGreen,
-                    contentColor = Color.White
-                )
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Box(
+                Modifier.fillMaxWidth()
             ) {
-                Text(
-                    text = "Lanjutkan membaca",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun BookCoverThumbnail(
-    title: String,
-    author: String,
-    imprint: String,
-    bgColor: Color,
-    accentColor: Color
-) {
-    Surface(
-        modifier = Modifier
-            .width(68.dp)
-            .height(94.dp),
-        shape = RoundedCornerShape(6.dp),
-        color = bgColor
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(7.dp),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = imprint,
-                fontSize = 5.5.sp,
-                lineHeight = 6.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = accentColor.copy(alpha = 0.8f),
-                maxLines = 1
-            )
-
-            Text(
-                text = title,
-                fontFamily = FontFamily.Serif,
-                fontSize = 10.5.sp,
-                lineHeight = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = accentColor,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Box(
                     modifier = Modifier
-                        .width(14.dp)
-                        .height(1.dp)
-                        .background(accentColor.copy(alpha = 0.6f))
+                        .height(5.dp)
+                        .fillMaxWidth()
+                        .background(ForestGreenLight)
                 )
-                Text(
-                    text = author,
-                    fontSize = 5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = accentColor.copy(alpha = 0.75f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                Box(
+                    modifier = Modifier
+                        .height(5.dp)
+                        .fillMaxWidth(fraction = (completionPercentage / 100f).coerceIn(0f, 1f))
+                        .background(ForestGreen)
                 )
             }
         }

@@ -44,15 +44,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Icon
-
-// Palet warna sesuai tampilan UI
-private val CreamBackground = Color(0xFFF3F2EC)
-private val FieldSurface = Color(0xFFF7F6F1)
-private val FieldBorder = Color(0xFFDCD9CE)
-private val ForestGreen = Color(0xFF21372E)
-private val TextPrimary = Color(0xFF1E2421)
-private val TextSecondary = Color(0xFF7B7E79)
-private val SwitchOffTrack = Color(0xFFE3E1D8)
+import id.ac.ub.tome.shared_ui.BottomButton
+import id.ac.ub.tome.shared_ui.TopBar
+import id.ac.ub.tome.ui.theme.AppTextStyles
+import id.ac.ub.tome.ui.theme.BgCream
+import id.ac.ub.tome.ui.theme.BorderSoft
+import id.ac.ub.tome.ui.theme.CardWhite
+import id.ac.ub.tome.ui.theme.ForestGreen
+import id.ac.ub.tome.ui.theme.ForestGreenLight
+import id.ac.ub.tome.ui.theme.TextDark
+import id.ac.ub.tome.ui.theme.TextMuted
 
 data class BookFormState(
     val title: String = "",
@@ -63,7 +64,7 @@ data class BookFormState(
 )
 
 @Composable
-fun AddBookScreen(
+fun TambahScreen(
     onBackClick: () -> Unit = {},
     onAddToCollection: (BookFormState) -> Unit = {},
     modifier: Modifier = Modifier
@@ -79,59 +80,37 @@ fun AddBookScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(CreamBackground)
+            .background(BgCream)
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp)
     ) {
-        // Top Bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(
-                onClick = onBackClick,
-                modifier = Modifier.size(40.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Kembali",
-                    tint = TextPrimary
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = "Tambah buku",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Medium,
-                color = TextPrimary
-            )
-        }
+        TopBar(
+            title = "Tambah buku",
+            adaFavorite = false,
+            isFavorite = false,
+            onBackClick = {},
+            onFavoriteClick = {}
+        )
 
         // Konten Form (scrollable untuk layar kecil)
         Column(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(scrollState)
-                .padding(top = 8.dp)
+                .padding(top = 8.dp, start = 20.dp, end = 20.dp)
         ) {
             Text(
                 text = "Cerita baru dimulai\ndari koleksimu.",
-                fontFamily = FontFamily.Serif,
-                fontSize = 34.sp,
-                lineHeight = 40.sp,
-                fontWeight = FontWeight.Normal,
-                color = TextPrimary
+                style = AppTextStyles.headline,
+                color = TextDark
             )
 
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
                 text = "Isi detail buku yang ingin kamu lacak.",
-                fontSize = 14.sp,
-                color = TextSecondary
+                style = AppTextStyles.description,
+                color = TextMuted
             )
 
             Spacer(modifier = Modifier.height(26.dp))
@@ -191,7 +170,7 @@ fun AddBookScreen(
             Text(
                 text = "Mulai dari 0 atau halaman yang sedang dibaca.",
                 fontSize = 12.5.sp,
-                color = TextSecondary
+                color = TextMuted
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -208,7 +187,7 @@ fun AddBookScreen(
                     Icon(
                         imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                         contentDescription = null,
-                        tint = TextPrimary,
+                        tint = TextDark,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -216,7 +195,7 @@ fun AddBookScreen(
                         text = "Tambahkan ke favorit",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Medium,
-                        color = TextPrimary
+                        color = TextMuted
                     )
                 }
 
@@ -226,43 +205,15 @@ fun AddBookScreen(
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Color.White,
                         checkedTrackColor = ForestGreen,
-                        uncheckedThumbColor = Color.White,
-                        uncheckedTrackColor = SwitchOffTrack,
-                        uncheckedBorderColor = Color.Transparent
+                        uncheckedThumbColor = ForestGreen,
+                        uncheckedTrackColor = ForestGreenLight,
+                        uncheckedBorderColor = ForestGreen
                     )
                 )
             }
         }
 
-        // Tombol Aksi Bawah
-        Button(
-            onClick = {
-                onAddToCollection(
-                    BookFormState(
-                        title = title.trim(),
-                        author = author.trim(),
-                        totalPages = totalPages.trim(),
-                        startPage = startPage.trim(),
-                        isFavorite = isFavorite
-                    )
-                )
-            },
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = ForestGreen,
-                contentColor = Color.White
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp, bottom = 24.dp)
-                .height(56.dp)
-        ) {
-            Text(
-                text = "Tambahkan ke koleksi",
-                fontSize = 15.5.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
+        BottomButton( title = "Tambahkan ke koleksi" ) { }
     }
 }
 
@@ -280,9 +231,8 @@ private fun LabeledBookField(
     Column(modifier = modifier) {
         Text(
             text = label,
-            fontSize = 13.5.sp,
-            fontWeight = FontWeight.Medium,
-            color = TextPrimary
+            style = AppTextStyles.descriptionM,
+            color = TextDark
         )
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedTextField(
@@ -292,21 +242,20 @@ private fun LabeledBookField(
             placeholder = {
                 Text(
                     text = placeholder,
-                    color = TextSecondary,
-                    fontSize = 15.sp
+                    color = TextMuted,
+                    style = AppTextStyles.formText
                 )
             },
-            textStyle = MaterialTheme.typography.bodyLarge.copy(
-                color = TextPrimary,
-                fontSize = 15.5.sp
+            textStyle = AppTextStyles.formText.copy(
+                color = TextDark,
             ),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             shape = fieldShape,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = FieldSurface,
-                unfocusedContainerColor = FieldSurface,
+                focusedContainerColor = CardWhite,
+                unfocusedContainerColor = CardWhite,
                 focusedBorderColor = ForestGreen,
-                unfocusedBorderColor = FieldBorder,
+                unfocusedBorderColor = BorderSoft,
                 cursorColor = ForestGreen
             ),
             modifier = Modifier.fillMaxWidth()
