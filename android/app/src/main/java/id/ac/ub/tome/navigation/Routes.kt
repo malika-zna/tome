@@ -7,6 +7,8 @@ object HomeRoute
 
 @Serializable
 object CollectionRoute
+@Serializable
+object AddRoute
 
 @Serializable
 object FavoriteRoute

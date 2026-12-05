@@ -23,10 +23,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ac.ub.tome.shared_ui.BookCover
 import id.ac.ub.tome.shared_ui.BottomNav
-import id.ac.ub.tome.shared_ui.BottomNavTab
+import id.ac.ub.tome.ui.theme.AccentGreenText
 import id.ac.ub.tome.ui.theme.AppTextStyles
+import id.ac.ub.tome.ui.theme.BgCream
+import id.ac.ub.tome.ui.theme.BorderSoft
+import id.ac.ub.tome.ui.theme.CardWhite
+import id.ac.ub.tome.ui.theme.ForestGreen
 import id.ac.ub.tome.ui.theme.InterFontFamily
 import id.ac.ub.tome.ui.theme.LoraFontFamily
+import id.ac.ub.tome.ui.theme.TextDark
+import id.ac.ub.tome.ui.theme.TextMuted
 
 
 data class ReadingHistoryItem(
@@ -98,18 +104,6 @@ val sampleHistorySections = listOf(
     )
 )
 
-
-
-// Palet Warna Sesuai Desain
-private val BgCream = Color(0xFFF4F3EE)
-private val CardWhite = Color(0xFFFAF9F6)
-private val ForestGreen = Color(0xFF284B39)
-private val ForestGreenLight = Color(0xFFDCE4DC)
-private val BorderSoft = Color(0xFFE5E2D9)
-private val TextDark = Color(0xFF1E2421)
-private val TextMuted = Color(0xFF6E7570)
-private val AccentGreenText = Color(0xFF355E49)
-
 @Composable
 fun RiwayatScreen(
     booksCount: Int = 3,
@@ -118,24 +112,16 @@ fun RiwayatScreen(
     selectedFilter: String = "Bulan ini",
     onFilterClick: () -> Unit = {},
     onBookClick: (ReadingHistoryItem) -> Unit = {},
-    selectedTab: BottomNavTab = BottomNavTab.HISTORY,
-    onTabSelected: (BottomNavTab) -> Unit = {}
 ) {
     Scaffold(
         containerColor = BgCream,
-        bottomBar = {
-            BottomNav (
-                selectedTab = selectedTab,
-                onTabSelected = onTabSelected
-            )
-        }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = 20.dp),
-            contentPadding = PaddingValues(top = 18.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(top = 0.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // Header Eyebrow, Title & Subtitle

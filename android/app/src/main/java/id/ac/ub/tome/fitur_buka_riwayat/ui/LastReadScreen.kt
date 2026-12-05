@@ -73,10 +73,15 @@ fun LastReadScreen(
             )
         },
         bottomBar = {
-            BottomButton(
-                title = "Lanjutkan membaca",
-                onClick = onContinueReadingClick
-            )
+            Surface(
+                color = BgCream,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                BottomButton(
+                    title = "Lanjutkan membaca",
+                    onClick = onContinueReadingClick
+                )
+            }
         }
     ) { innerPadding ->
         Column(

@@ -27,6 +27,7 @@ import id.ac.ub.tome.fitur_favorit_bulanan.ui.FavoritScreen
 import id.ac.ub.tome.fitur_favorit_bulanan.ui.HomeScreen
 import id.ac.ub.tome.fitur_favorit_bulanan.ui.KoleksiScreen
 import id.ac.ub.tome.fitur_progres_halaman.ui.ProgresScreen
+import id.ac.ub.tome.fitur_tambah.ui.TambahScreen
 import id.ac.ub.tome.shared_ui.BottomNav
 import id.ac.ub.tome.shared_ui.BottomNavItem
 import id.ac.ub.tome.ui.theme.BgCream
@@ -79,11 +80,19 @@ fun TomeNavGraph() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable<HomeRoute> {
-                HomeScreen()
+                HomeScreen(
+                    onClickAdd = { navController.navigate(AddRoute) }
+                )
             }
 
             composable<CollectionRoute> {
                 KoleksiScreen()
+            }
+
+            composable<AddRoute> {
+                TambahScreen(
+                    onBackClick = { navController.popBackStack() }
+                )
             }
 
             composable<FavoriteRoute> {

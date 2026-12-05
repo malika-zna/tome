@@ -88,7 +88,7 @@ fun TambahScreen(
             title = "Tambah buku",
             adaFavorite = false,
             isFavorite = false,
-            onBackClick = {},
+            onBackClick = onBackClick,
             onFavoriteClick = {}
         )
 
@@ -213,7 +213,7 @@ fun TambahScreen(
             }
         }
 
-        BottomButton( title = "Tambahkan ke koleksi" ) { }
+        BottomButton( title = "Tambahkan ke koleksi", onClick = onBackClick )
     }
 }
 
