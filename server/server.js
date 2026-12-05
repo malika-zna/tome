@@ -1,0 +1,275 @@
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const mysql = require('mysql2/promise');
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// Log setiap request yang masuk, berguna untuk melihat apa yang dikirim Retrofit 
+app.use((req, res, next) => {
+  console.log(`${new Date().toISOString()} ${req.method} ${req.originalUrl}`, req.body ?? '');
+  next();
+});
+
+const pool = mysql.createPool({
+  host: process.env.DB_HOST || 'localhost',
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_NAME || 'tododb',
+  waitForConnections: true,
+  connectionLimit: 10,
+});
+
+// MySQL menyimpan BOOLEAN sebagai TINYINT(1), jadi nilainya 0/1.
+// Gson di Android membutuhkan true/false, maka kita konversi di sini.
+const toBook = (row) => ({
+  id: row.id,
+  title: row.title,
+  author: row.author,
+  totalPages: row.total_pages,
+  currentPage: row.current_page,
+  isFavorite: Boolean(row.is_favorite),
+  updatedAt: row.updated_at,
+});
+
+const toReadingLog = (row) => ({
+  id: row.id,
+  bookId: row.book_id,
+  title: row.title,
+  author: row.author,
+  totalPages: row.total_pages,
+  pageReached: row.page_reached,
+  pagesRead: row.pages_read,
+  isCompleted: Boolean(row.is_completed),
+  recordedAt: row.recorded_at,
+});
+
+// GET /api/books
+app.get('/api/books', async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, title, author, total_pages, current_page, is_favorite, updated_at
+       FROM books
+       ORDER BY updated_at DESC, id DESC`
+    );
+    res.json(rows.map(toBook));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Database error' });
+  }
+});
+
+// POST /api/books
+app.post('/api/books', async (req, res) => {
+  const {
+    title,
+    author,
+    totalPages,
+    currentPage,
+    isFavorite,
+  } = req.body;
+
+  const fixedTitle = typeof title === 'string' ? title.trim() : '';
+  const fixedAuthor = typeof author === 'string' ? author.trim() : '';
+  const fixedTotalPages = Number(totalPages);
+  const fixedCurrentPage = Number(currentPage);
+  const fixedFavorite = Boolean(isFavorite);
+
+  if (!fixedTitle || !fixedAuthor) {
+    return res.status(400).json({ message: 'title and author are required' });
+  }
+  if (!Number.isInteger(fixedTotalPages) || fixedTotalPages <= 0) {
+    return res.status(400).json({ message: 'totalPages must be a positive integer' });
+  }
+  if (
+    !Number.isInteger(fixedCurrentPage) ||
+    fixedCurrentPage < 0 ||
+    fixedCurrentPage > fixedTotalPages
+  ) {
+    return res.status(400).json({
+      message: 'currentPage must be an integer between 0 and totalPages',
+    });
+  }
+
+  try {
+    const [result] = await pool.query(
+      `INSERT INTO books (title, author, total_pages, current_page, is_favorite)
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        fixedTitle,
+        fixedAuthor,
+        fixedTotalPages,
+        fixedCurrentPage,
+        fixedFavorite,
+      ]
+    );
+
+    const [rows] = await pool.query(
+      `SELECT id, title, author, total_pages, current_page, is_favorite, updated_at
+       FROM books WHERE id = ?`,
+      [result.insertId]
+    );
+
+    res.status(201).json(toBook(rows[0]));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Database error' });
+  }
+});
+
+// PUT /api/books/:id
+app.put('/api/books/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  
+  const {
+    title,
+    author,
+    totalPages,
+    currentPage,
+    isFavorite,
+  } = req.body;
+
+  const fixedTitle = typeof title === 'string' ? title.trim() : '';
+  const fixedAuthor = typeof author === 'string' ? author.trim() : '';
+  const fixedTotalPages = Number(totalPages);
+  const fixedCurrentPage = Number(currentPage);
+  const fixedFavorite = Boolean(isFavorite);
+
+  if (!fixedTitle || !fixedAuthor) {
+    return res.status(400).json({ message: 'title and author are required' });
+  }
+  if (!Number.isInteger(fixedTotalPages) || fixedTotalPages <= 0) {
+    return res.status(400).json({ message: 'totalPages must be a positive integer' });
+  }
+  if (
+    !Number.isInteger(fixedCurrentPage) ||
+    fixedCurrentPage < 0 ||
+    fixedCurrentPage > fixedTotalPages
+  ) {
+    return res.status(400).json({
+      message: 'currentPage must be an integer between 0 and totalPages',
+    });
+  }
+
+  // pakai transaction karena kedua tabel harus sinkron
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    const [found] = await conn.query(
+      'SELECT id, current_page FROM books WHERE id = ?',
+      [id]
+    );
+    if (found.length === 0) {
+      await conn.rollback();
+      return res.status(404).json({ message: 'book not found' });
+    }
+
+    const previousPage = Number(found[0].current_page);
+
+    await conn.query(
+      `UPDATE books
+       SET title = ?, author = ?, total_pages = ?, current_page = ?, is_favorite = ?
+       WHERE id = ?`,
+      [
+        fixedTitle,
+        fixedAuthor,
+        fixedTotalPages,
+        fixedCurrentPage,
+        fixedFavorite,
+        id,
+      ]
+    );
+
+    // Catat riwayat membaca ketika posisi halaman berubah
+    if (fixedCurrentPage !== previousPage) {
+      const pagesRead = Math.max(0, fixedCurrentPage - previousPage);
+      const isCompleted = fixedCurrentPage >= fixedTotalPages;
+
+      await conn.query(
+        `INSERT INTO reading_logs (book_id, page_reached, pages_read, is_completed)
+         VALUES (?, ?, ?, ?)`,
+        [id, fixedCurrentPage, pagesRead, isCompleted]
+      );
+    }
+
+    await conn.commit();
+    res.sendStatus(204);
+  } catch (err) {
+    await conn.rollback();
+    console.error(err);
+    res.status(500).json({ message: 'Database error' });
+  } finally {
+    conn.release();
+  }
+});
+
+// DELETE /api/books/:id
+app.delete('/api/books/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ message: 'invalid id' });
+  }
+
+  try {
+    const [result] = await pool.query('DELETE FROM books WHERE id = ?', [id]);
+    if (result.affectedRows === 0) return res.status(404).json({ message: 'book not found' });
+    res.sendStatus(204);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Database error' });
+  }
+});
+
+// GET /api/reading-logs
+app.get('/api/reading-logs', async (req, res) => {
+  const period = req.query.period === 'all' ? 'all' : 'month';
+  const whereClause =
+    period === 'all'
+      ? ''
+      : 'WHERE YEAR(rl.recorded_at) = YEAR(CURDATE()) AND MONTH(rl.recorded_at) = MONTH(CURDATE())';
+
+  try {
+    const [logs] = await pool.query(
+      `SELECT
+         rl.id,
+         rl.book_id,
+         b.title,
+         b.author,
+         b.total_pages,
+         rl.page_reached,
+         rl.pages_read,
+         rl.is_completed,
+         rl.recorded_at
+       FROM reading_logs rl
+       INNER JOIN books b ON b.id = rl.book_id
+       ${whereClause}
+       ORDER BY rl.recorded_at DESC, rl.id DESC`
+    );
+
+    const [summaryRows] = await pool.query(
+      `SELECT
+         COUNT(DISTINCT rl.book_id) AS booksCount,
+         COALESCE(SUM(rl.pages_read), 0) AS totalPagesRead
+       FROM reading_logs rl
+       ${whereClause}`
+    );
+
+    res.json({
+      period,
+      summary: {
+        booksCount: Number(summaryRows[0]?.booksCount ?? 0),
+        totalPagesRead: Number(summaryRows[0]?.totalPagesRead ?? 0),
+      },
+      logs: logs.map(toReadingLog),
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Database error' });
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, '0.0.0.0', () => console.log(`Reading Tracker API running on http://0.0.0.0:${PORT}/api/`)); 

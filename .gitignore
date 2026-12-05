@@ -1,0 +1,22 @@
+# Node.js
+server/node_modules/
+server/.env
+
+# Android & Gradle
+android/*.iml
+android/.gradle/
+android/local.properties
+android/.idea/caches/
+android/.idea/libraries/
+android/.idea/modules.xml
+android/.idea/workspace.xml
+android/.idea/navEditor.xml
+android/.idea/assetWizardSettings.xml
+android/captures/
+android/.externalNativeBuild/
+android/.cxx/
+android/**/build/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
