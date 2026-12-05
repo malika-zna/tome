@@ -158,7 +158,7 @@ fun LastReadScreen(
 }
 
 @Composable
-private fun BookSummaryInfoCard(
+fun BookSummaryInfoCard(
     state: BookmarkDetailUiState
 ) {
     Surface(
@@ -265,6 +265,7 @@ private fun LastPageHighlightCard(
 
             Text(
                 text = "dari $totalPages halaman",
+                fontFamily = InterFontFamily,
                 fontSize = 12.sp,
                 color = ForestGreen
             )
