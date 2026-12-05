@@ -17,6 +17,28 @@ tome/
 │   ├── package.json
 │   └── server.js
 └── android/            # Project Android Studio
+    └── app/src/main/java/id.ac.ub.tome/
+        ├── network/             # shared koneksi Retrofit ke Server
+        │   └── RetrofitClient.kt
+        ├── navigation/          # shared component (bottom nav bar)
+        ├── buka_riwayat/        # [1] Use Case Buka buku & riwayat
+        │   ├── model/
+        │   ├── remote/
+        │   └── ui/
+        ├── favorit_bulanan/     # [2] Use Case Favorit & dibaca 1 bulan terakhir
+        │   ├── model/
+        │   ├── remote/
+        │   └── ui/
+        ├── progres_halaman/     # [3] Use Case Catat & lanjut halaman terakhir
+        │   ├── model/
+        │   ├── remote/
+        │   └── ui/
+        ├── tambah/              # Tambah buku
+        │   ├── model/
+        │   ├── remote/
+        │   └── ui/
+        ├── ui.theme/
+        └── MainActivity.kt
 ```
 
 ## Prasyarat
