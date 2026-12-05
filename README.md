@@ -40,18 +40,23 @@ tome/
     
     Atau buka MySQL client dan jalankan isi file `database/schema.sql`.
 
-3. Setup & Jalankan Backend pada `server/`
+## 2. Setup & Jalankan Backend pada `server/`
 
-    Masuk ke folder `server/` dan pasang dependensi:
+1. Masuk ke folder `server/` dan pasang dependensi
+
     ```Bash
     cd server
     npm install
     ```
-    Salin `.env.example` menjadi `.env`:
+
+2. Salin `.env.example` menjadi `.env`
+
     ```Bash
     cp .env.example .env
     ```
-    Sesuaikan kredensial MySQL lokal. Contoh isi `server/.env`:
+
+3. Sesuaikan kredensial MySQL lokal. Contoh isi `server/.env`
+
     ```
     PORT=3000
     DB_HOST=localhost
@@ -59,18 +64,21 @@ tome/
     DB_PASSWORD=abc
     DB_NAME=reading_tracker_db
     ```
-    Jalankan server API:
+
+4. Jalankan server API
+
     ```Bash
     node server.js
     ```
-    Server berjalan di http://localhost:3000/api/ (dan http://0.0.0.0:3000/api/ agar bisa diakses dari perangkat lain di jaringan lokal).
-
-4. Setup & Jalankan Aplikasi Android (`android/`)
-
-    - Buka Android Studio, pilih Open, lalu arahkan ke folder `android/` (bukan folder root `tome/`).
     
-    - Tunggu Gradle Sync selesai.
-    
+Server berjalan di http://localhost:3000/api/ (dan http://0.0.0.0:3000/api/ agar bisa diakses dari perangkat lain di jaringan lokal).
+
+## 3. Setup & Jalankan Aplikasi Android (`android/`)
+
+- Buka Android Studio, pilih Open, lalu arahkan ke folder `android/` (bukan folder root `tome/`).
+
+- Tunggu Gradle Sync selesai.
+
 <!-- - Pastikan izin internet dan konfigurasi cleartext (untuk pengembangan lokal) sudah diatur:
 
 <uses-permission android:name="android.permission.INTERNET" /> di AndroidManifest.xml.
