@@ -23,11 +23,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import id.ac.ub.tome.ui.theme.AccentGreenText
+import id.ac.ub.tome.ui.theme.ForestGreenLight
 
 @Composable
 fun BookCover(
-    bgColor: Color,
-    accentColor: Color,
+    bgColor: Color = ForestGreenLight,
+    accentColor: Color = AccentGreenText,
     isFavorite: Boolean = false,
     modifier: Modifier = Modifier
 ) {
