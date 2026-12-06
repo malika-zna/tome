@@ -21,7 +21,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import id.ac.ub.tome.fitur_buka_riwayat.ui.LastReadScreen
+import id.ac.ub.tome.fitur_buka_riwayat.ui.PenandaTerakhirScreen
 import id.ac.ub.tome.fitur_buka_riwayat.ui.RiwayatScreen
 import id.ac.ub.tome.fitur_favorit_bulanan.ui.FavoritScreen
 import id.ac.ub.tome.fitur_favorit_bulanan.ui.HomeScreen
@@ -91,7 +91,12 @@ fun TomeNavGraph() {
 
             composable<AddRoute> {
                 TambahScreen(
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
+                    onAddToCollection = {
+                        navController.navigate(HomeRoute) {
+                            popUpTo<AddRoute> { inclusive = true }
+                        }
+                    }
                 )
             }
 
@@ -108,7 +113,7 @@ fun TomeNavGraph() {
             }
 
             composable<BookDetailRoute> {
-                LastReadScreen(
+                PenandaTerakhirScreen(
                     onBackClick = { navController.popBackStack() },
                     onContinueReadingClick = { navController.navigate(ReadBookRoute(bookId = "1"))}
                 )

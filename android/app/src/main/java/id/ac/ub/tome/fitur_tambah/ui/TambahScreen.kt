@@ -66,7 +66,7 @@ data class BookFormState(
 @Composable
 fun TambahScreen(
     onBackClick: () -> Unit = {},
-    onAddToCollection: (BookFormState) -> Unit = {},
+    onAddToCollection: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var title by remember { mutableStateOf("Seni Melambat") }
@@ -86,10 +86,7 @@ fun TambahScreen(
     ) {
         TopBar(
             title = "Tambah buku",
-            adaFavorite = false,
-            isFavorite = false,
             onBackClick = onBackClick,
-            onFavoriteClick = {}
         )
 
         // Konten Form (scrollable untuk layar kecil)
@@ -169,7 +166,7 @@ fun TambahScreen(
 
             Text(
                 text = "Mulai dari 0 atau halaman yang sedang dibaca.",
-                fontSize = 12.5.sp,
+                style = AppTextStyles.description,
                 color = TextMuted
             )
 
@@ -193,9 +190,8 @@ fun TambahScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "Tambahkan ke favorit",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = TextMuted
+                        style = AppTextStyles.descriptionM,
+                        color = TextDark
                     )
                 }
 
@@ -213,7 +209,26 @@ fun TambahScreen(
             }
         }
 
-        BottomButton( title = "Tambahkan ke koleksi", onClick = onBackClick )
+        var showSuccessDialog by remember { mutableStateOf(false) }
+
+        BottomButton( title = "Tambahkan ke koleksi", onClick = {
+            showSuccessDialog = true
+        } )
+
+        if (showSuccessDialog) {
+            BukuBerhasilDicatatDialog(
+                judul = title,
+                author = author,
+                jumlahHalaman = totalPages.toString().toIntOrNull() ?: 0,
+                onDismissRequest = {
+                    showSuccessDialog = false
+                },
+                onKeBerandaClick = {
+                    showSuccessDialog = false
+                    onAddToCollection()
+                }
+            )
+        }
     }
 }
 

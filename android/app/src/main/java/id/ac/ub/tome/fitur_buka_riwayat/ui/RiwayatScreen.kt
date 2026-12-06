@@ -44,6 +44,7 @@ data class ReadingHistoryItem(
     val progressText: String,
     val statusText: String,
     val isCompleted: Boolean = false,
+    val isFavorite: Boolean,
     val coverBgColor: Color,
     val coverAccentColor: Color
 )
@@ -65,6 +66,7 @@ val sampleHistorySections = listOf(
                 progressText = "Progres 128 / 320 hal.",
                 statusText = "Lihat buku",
                 isCompleted = false,
+                isFavorite = true,
                 coverBgColor = Color(0xFFC8D5B9),
                 coverAccentColor = Color(0xFF3E5238)
             )
@@ -81,6 +83,7 @@ val sampleHistorySections = listOf(
                 progressText = "Progres 60 / 240 hal.",
                 statusText = "Lihat buku",
                 isCompleted = false,
+                isFavorite = false,
                 coverBgColor = Color(0xFFB3C0C7),
                 coverAccentColor = Color(0xFF3A4A54)
             )
@@ -97,6 +100,7 @@ val sampleHistorySections = listOf(
                 progressText = "Halaman 216 dari 216",
                 statusText = "Selesai dibaca",
                 isCompleted = true,
+                isFavorite = false,
                 coverBgColor = Color(0xFFB56347),
                 coverAccentColor = Color(0xFF632D1B)
             )

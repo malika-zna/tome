@@ -8,19 +8,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ac.ub.tome.shared_ui.BookCover
@@ -55,7 +50,7 @@ data class BookmarkDetailUiState(
 }
 
 @Composable
-fun LastReadScreen(
+fun PenandaTerakhirScreen(
     state: BookmarkDetailUiState = BookmarkDetailUiState(),
     onBackClick: () -> Unit = {},
     onFavoriteClick: () -> Unit = {},
@@ -65,11 +60,8 @@ fun LastReadScreen(
         containerColor = BgCream,
         topBar = {
             TopBar(
-                isFavorite = state.isFavorite,
                 onBackClick = onBackClick,
                 title = "Penanda Terakhir",
-                adaFavorite = true,
-                onFavoriteClick = { },
             )
         },
         bottomBar = {
@@ -181,7 +173,8 @@ fun BookSummaryInfoCard(
         ) {
             BookCover(
                 bgColor = state.coverBgColor,
-                accentColor = state.coverAccentColor
+                accentColor = state.coverAccentColor,
+                isFavorite = state.isFavorite
             )
 
             Spacer(modifier = Modifier.width(16.dp))

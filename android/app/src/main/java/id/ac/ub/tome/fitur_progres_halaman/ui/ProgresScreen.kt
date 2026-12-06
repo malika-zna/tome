@@ -90,10 +90,7 @@ fun ProgresScreen(
         topBar = {
             TopBar(
                 title = "Progres Membaca",
-                adaFavorite = true,
-                isFavorite = state.isFavorite,
                 onBackClick = onBackClick,
-                onFavoriteClick = onFavoriteClick
             )
         },
         bottomBar = {
@@ -212,7 +209,8 @@ private fun BookHeaderCard(
         ) {
             BookCover(
                 bgColor = state.coverBgColor,
-                accentColor = state.coverAccentColor
+                accentColor = state.coverAccentColor,
+                isFavorite = state.isFavorite
             )
 
             Spacer(modifier = Modifier.width(16.dp))
