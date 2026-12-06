@@ -65,7 +65,7 @@ fun BukuBerhasilDicatatDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "$judul oleh $author $jumlahHalaman halaman berhasil tersimpan",
+                    text = "$judul oleh $author ($jumlahHalaman halaman) berhasil tersimpan",
                     style = AppTextStyles.description,
                     color = TextMuted
                 )

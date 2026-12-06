@@ -3,10 +3,7 @@ package id.ac.ub.tome.fitur_progres_halaman.ui
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -16,10 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,18 +22,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import id.ac.ub.tome.shared_ui.BookCover
+import id.ac.ub.tome.shared_ui.BookSummaryInfoCard
 import id.ac.ub.tome.shared_ui.BottomButton
 import id.ac.ub.tome.shared_ui.TopBar
-import id.ac.ub.tome.ui.theme.AccentGreenText
 import id.ac.ub.tome.ui.theme.AppTextStyles
 import id.ac.ub.tome.ui.theme.BgCream
 import id.ac.ub.tome.ui.theme.BorderSoft
@@ -50,41 +42,22 @@ import id.ac.ub.tome.ui.theme.InterFontFamily
 import id.ac.ub.tome.ui.theme.LoraFontFamily
 import id.ac.ub.tome.ui.theme.TextDark
 import id.ac.ub.tome.ui.theme.TextMuted
-import kotlin.math.roundToInt
-
-//data class ini hapus/ganti dengan data sungguhan. hanya dipakai untuk membuat UI
-data class ReadingProgressUiState(
-    val bookTitle: String = "Seni Melambat",
-    val author: String = "Ayu Lestari",
-    val imprint: String = "LEMBAR / PUSTAKA",
-    val statusBadge: String = "Sedang dibaca",
-    val totalPages: Int = 320,
-    val collectionLabel: String = "Koleksi pribadi",
-    val currentPage: Int = 128,
-    val isPaused: Boolean = true,
-    val lastSessionDate: String = "23 November 2026 • Sesi membaca",
-    val isFavorite: Boolean = true,
-    val coverBgColor: Color = Color(0xFFC8D5B9),
-    val coverAccentColor: Color = Color(0xFF3E5238)
-) {
-    val completionPercentage: Int
-        get() = if (totalPages > 0) ((currentPage.toFloat() / totalPages) * 100).toInt() else 0
-
-    val progressFraction: Float
-        get() = if (totalPages > 1) {
-            ((currentPage - 1).toFloat() / (totalPages - 1)).coerceIn(0f, 1f)
-        } else 0f
-}
 
 @Composable
 fun ProgresScreen(
-    state: ReadingProgressUiState = ReadingProgressUiState(),
+    bookId: Int,
+    statusBadge: String,
+    vm: ProgresScreenViewModel = viewModel(),
     onBackClick: () -> Unit = {},
-    onFavoriteClick: () -> Unit = {},
-    onPageChange: (Int) -> Unit = {},
-    onTogglePauseClick: () -> Unit = {},
     onPauseReadingClick: () -> Unit = {}
 ) {
+    val isSaving by vm.isSaving.collectAsState()
+    val book by vm.book.collectAsState()
+
+    LaunchedEffect(bookId) {
+        vm.loadBook(bookId)
+    }
+
     Scaffold(
         containerColor = BgCream,
         topBar = {
@@ -95,8 +68,12 @@ fun ProgresScreen(
         },
         bottomBar = {
             BottomButton(
-                title = if (state.isPaused) "Jeda membaca" else "Lanjutkan membaca",
-                onClick = onPauseReadingClick
+                title = "Jeda membaca",
+                onClick = {
+                    vm.pauseReading(bookId = bookId) {
+                        onPauseReadingClick()
+                    }
+                }
             )
         }
     ) { innerPadding ->
@@ -111,30 +88,21 @@ fun ProgresScreen(
             Spacer(modifier = Modifier.height(6.dp))
 
             // Kartu Info Buku
-            BookHeaderCard(state = state)
+            book?.let { currentBook ->
+                BookSummaryInfoCard(
+                    book = currentBook,
+                    statusBadge = statusBadge
+                )
+            }
 
             Spacer(modifier = Modifier.height(18.dp))
 
             // Kartu Kontrol Halaman Saat Ini
             CurrentPageControlCard(
-                currentPage = state.currentPage,
-                totalPages = state.totalPages,
-                completionPercentage = state.completionPercentage,
-                progressFraction = state.progressFraction,
-                isPaused = state.isPaused,
-                onDecrement = {
-                    if (state.currentPage > 1) onPageChange(state.currentPage - 1)
-                },
-                onIncrement = {
-                    if (state.currentPage < state.totalPages) onPageChange(state.currentPage + 1)
-                },
-                onScrubFraction = { fraction ->
-                    val targetPage = (1 + fraction * (state.totalPages - 1))
-                        .roundToInt()
-                        .coerceIn(1, state.totalPages)
-                    onPageChange(targetPage)
-                },
-                onMarkerClick = onTogglePauseClick
+                currentPage = 0,
+                totalPages = 100,
+                completionPercentage = 40,
+                progressFraction = 0.4f,
             )
 
             Spacer(modifier = Modifier.height(18.dp))
@@ -157,7 +125,7 @@ fun ProgresScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Halaman ${state.currentPage} tersimpan otomatis",
+                        text = "Halaman 00 tersimpan otomatis",
                         fontFamily = InterFontFamily,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
@@ -169,7 +137,7 @@ fun ProgresScreen(
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "Kembali nanti? Lanjut dari halaman ${state.currentPage}.",
+                text = "Kembali nanti? Lanjut dari halaman 00.",
                 style = AppTextStyles.description,
                 color = TextDark,
                 textAlign = TextAlign.Center
@@ -178,7 +146,7 @@ fun ProgresScreen(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = state.lastSessionDate,
+                text = "xx November 2026  •  Sesi Membaca",
                 fontFamily = InterFontFamily,
                 fontSize = 10.sp,
                 color = TextMuted,
@@ -192,7 +160,6 @@ fun ProgresScreen(
 
 @Composable
 private fun BookHeaderCard(
-    state: ReadingProgressUiState
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -207,11 +174,7 @@ private fun BookHeaderCard(
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            BookCover(
-                bgColor = state.coverBgColor,
-                accentColor = state.coverAccentColor,
-                isFavorite = state.isFavorite
-            )
+            BookCover()
 
             Spacer(modifier = Modifier.width(16.dp))
 
@@ -220,7 +183,7 @@ private fun BookHeaderCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = state.bookTitle,
+                    text = "Judul Buku",
                     fontFamily = LoraFontFamily,
                     fontSize = 19.sp,
                     color = TextDark,
@@ -229,7 +192,7 @@ private fun BookHeaderCard(
                 )
 
                 Text(
-                    text = state.author,
+                    text = "Penulis",
                     style = AppTextStyles.description,
                     color = TextMuted,
                     maxLines = 1,
@@ -239,10 +202,9 @@ private fun BookHeaderCard(
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = ForestGreenLight,
-//                    modifier = Modifier.padding(top = 2.dp)
                 ) {
                     Text(
-                        text = state.statusBadge,
+                        text = "status buku",
                         fontFamily = InterFontFamily,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
@@ -252,7 +214,7 @@ private fun BookHeaderCard(
                 }
 
                 Text(
-                    text = "${state.totalPages} halaman",
+                    text = "00 halaman",
                     fontFamily = InterFontFamily,
                     fontSize = 10.sp,
                     color = TextMuted
@@ -268,11 +230,6 @@ private fun CurrentPageControlCard(
     totalPages: Int,
     completionPercentage: Int,
     progressFraction: Float,
-    isPaused: Boolean,
-    onDecrement: () -> Unit,
-    onIncrement: () -> Unit,
-    onScrubFraction: (Float) -> Unit,
-    onMarkerClick: () -> Unit
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -305,7 +262,7 @@ private fun CurrentPageControlCard(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .clickable(enabled = currentPage > 1, onClick = onDecrement),
+                        .clickable(enabled = currentPage > 1, onClick = {}),
                     shape = CircleShape,
                     color = ForestGreenLight
                 ) {
@@ -332,7 +289,7 @@ private fun CurrentPageControlCard(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .clickable(enabled = currentPage < totalPages, onClick = onIncrement),
+                        .clickable(enabled = currentPage < totalPages, onClick = { }),
                     shape = CircleShape,
                     color = ForestGreenLight
                 ) {
@@ -377,20 +334,7 @@ private fun CurrentPageControlCard(
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(36.dp)
-                    .pointerInput(Unit) {
-                        detectTapGestures { offset ->
-                            val fraction = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
-                            onScrubFraction(fraction)
-                        }
-                    }
-                    .pointerInput(Unit) {
-                        detectHorizontalDragGestures { change, _ ->
-                            change.consume()
-                            val fraction = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
-                            onScrubFraction(fraction)
-                        }
-                    },
+                    .height(36.dp),
                 contentAlignment = Alignment.CenterStart
             ) {
                 val markerSize = 32.dp
@@ -424,14 +368,14 @@ private fun CurrentPageControlCard(
                         .offset(x = markerOffsetX)
                         .size(markerSize)
                         .clip(CircleShape)
-                        .clickable(onClick = onMarkerClick),
+                        .clickable(onClick = {}),
                     shape = CircleShape,
                     color = ForestGreen
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = if (isPaused) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (isPaused) "Jeda" else "Putar",
+                            imageVector = Icons.Rounded.Pause,
+                            contentDescription = "Geser",
                             tint = Color.White,
                             modifier = Modifier.size(16.dp)
                         )
