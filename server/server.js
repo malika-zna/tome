@@ -20,6 +20,7 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || 'tododb',
   waitForConnections: true,
   connectionLimit: 10,
+  allowPublicKeyRetrieval: true,
 });
 
 // MySQL menyimpan BOOLEAN sebagai TINYINT(1), jadi nilainya 0/1.
