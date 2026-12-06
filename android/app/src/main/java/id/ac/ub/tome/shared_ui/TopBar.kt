@@ -29,10 +29,7 @@ import id.ac.ub.tome.ui.theme.TextMuted
 @Composable
 fun TopBar(
     title: String,
-    adaFavorite: Boolean,
-    isFavorite: Boolean = false,
     onBackClick: () -> Unit,
-    onFavoriteClick: () -> Unit = {},
 ) {
     Row(
         modifier = Modifier
@@ -56,17 +53,6 @@ fun TopBar(
                 style = AppTextStyles.pageTitle,
                 color = TextDark
             )
-        }
-
-        if(adaFavorite) {
-            IconButton(onClick = onFavoriteClick) {
-                Icon(
-                    imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                    contentDescription = "Favorit",
-                    tint = if (isFavorite) ForestGreen else TextMuted,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
         }
     }
 }

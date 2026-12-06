@@ -10,10 +10,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -22,6 +28,7 @@ import androidx.compose.ui.unit.dp
 fun BookCover(
     bgColor: Color,
     accentColor: Color,
+    isFavorite: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -31,34 +38,59 @@ fun BookCover(
         shape = RoundedCornerShape(6.dp),
         color = bgColor
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 10.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+        Box(
+            modifier = Modifier.fillMaxSize()
         ) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 10.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.75f)
+                            .height(2.dp)
+                            .background(accentColor.copy(alpha = 0.55f))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.5f)
+                            .height(2.dp)
+                            .background(accentColor.copy(alpha = 0.55f))
+                    )
+                }
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(0.75f)
+                        .fillMaxWidth(0.45f)
                         .height(2.dp)
-                        .background(accentColor.copy(alpha = 0.55f))
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.5f)
-                        .height(2.dp)
-                        .background(accentColor.copy(alpha = 0.55f))
+                        .background(accentColor.copy(alpha = 0.35f))
                 )
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(0.45f)
-                    .height(2.dp)
-                    .background(accentColor.copy(alpha = 0.35f))
-            )
+
+            if (isFavorite) {
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .fillMaxWidth(0.3f)
+                        .aspectRatio(1f),
+                    shape = CircleShape,
+                    color = Color.White.copy(alpha = 0.85f)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.Favorite,
+                            contentDescription = "Favorit",
+                            tint = accentColor,
+                            modifier = Modifier.fillMaxSize(0.6f)
+                        )
+                    }
+                }
+            }
         }
     }
 }
