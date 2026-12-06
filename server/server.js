@@ -272,5 +272,49 @@ app.get('/api/reading-logs', async (req, res) => {
   }
 });
 
+// POST /api/reading-logs
+app.post('/api/reading-logs', async (req, res) => {
+  const { bookId, pageReached, pagesRead, isCompleted } = req.body;
+
+  const fixedBookId = Number(bookId);
+  const fixedPageReached = Number(pageReached);
+  const fixedPagesRead = Number(pagesRead);
+  const fixedCompleted = Boolean(isCompleted);
+
+  if (!Number.isInteger(fixedBookId) || fixedBookId <= 0) {
+    return res.status(400).json({ message: 'invalid bookId' });
+  }
+
+  try {
+    const [result] = await pool.query(
+      `INSERT INTO reading_logs (book_id, page_reached, pages_read, is_completed)
+       VALUES (?, ?, ?, ?)`,
+      [fixedBookId, fixedPageReached, fixedPagesRead, fixedCompleted]
+    );
+
+    const [rows] = await pool.query(
+      `SELECT
+         rl.id,
+         rl.book_id,
+         b.title,
+         b.author,
+         b.total_pages,
+         rl.page_reached,
+         rl.pages_read,
+         rl.is_completed,
+         rl.recorded_at
+       FROM reading_logs rl
+       INNER JOIN books b ON b.id = rl.book_id
+       WHERE rl.id = ?`,
+      [result.insertId]
+    );
+
+    res.status(201).json(toReadingLog(rows[0]));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Database error' });
+  }
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, '0.0.0.0', () => console.log(`Reading Tracker API running on http://0.0.0.0:${PORT}/api/`)); 

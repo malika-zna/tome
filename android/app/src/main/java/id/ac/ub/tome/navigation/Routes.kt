@@ -1,5 +1,6 @@
 package id.ac.ub.tome.navigation
 
+import id.ac.ub.tome.model.Book
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -19,4 +20,4 @@ object HistoryRoute
 @Serializable
 data class BookDetailRoute(val bookId: String)
 @Serializable
-data class ReadBookRoute(val bookId: String)
+data class ReadBookRoute(val bookId: String, val statusBadge: String)
