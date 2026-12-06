@@ -119,6 +119,6 @@ Server berjalan di http://localhost:3000/api/ (dan http://0.0.0.0:3000/api/ agar
 
 - Kerjakan fitur di folder use case yang sudah disediakan.
 
-- Buat branch **terpisah** saat mengerjakan fitur atau perbaikan supaya history Git rapi.
+- Buat branch **terpisah** saat mengerjakan fitur atau perbaikan supaya history Git rapi. Setelah yakin tidak ada error, merge branch ke main.
 
-
+- Jika komponen sudah ada di shared folder (`model/`, `navigation/`, `network/`, dan `shared_ui/`), tidak perlu membuat komponen baru.
