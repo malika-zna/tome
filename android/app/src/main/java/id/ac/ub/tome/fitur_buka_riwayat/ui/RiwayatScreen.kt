@@ -21,6 +21,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import id.ac.ub.tome.model.ReadingLog
 import id.ac.ub.tome.shared_ui.BookCover
 import id.ac.ub.tome.shared_ui.BottomNav
 import id.ac.ub.tome.ui.theme.AccentGreenText
@@ -29,94 +33,36 @@ import id.ac.ub.tome.ui.theme.BgCream
 import id.ac.ub.tome.ui.theme.BorderSoft
 import id.ac.ub.tome.ui.theme.CardWhite
 import id.ac.ub.tome.ui.theme.ForestGreen
+import id.ac.ub.tome.ui.theme.ForestGreenLight
 import id.ac.ub.tome.ui.theme.InterFontFamily
 import id.ac.ub.tome.ui.theme.LoraFontFamily
 import id.ac.ub.tome.ui.theme.TextDark
 import id.ac.ub.tome.ui.theme.TextMuted
 
-
-data class ReadingHistoryItem(
-    val id: String,
-    val title: String,
-    val author: String,
-    val imprint: String = "LEMBAR / PUSTAKA",
-    val time: String,
-    val progressText: String,
-    val statusText: String,
-    val isCompleted: Boolean = false,
-    val isFavorite: Boolean,
-    val coverBgColor: Color,
-    val coverAccentColor: Color
-)
-
-data class ReadingSection(
-    val dateHeader: String,
-    val items: List<ReadingHistoryItem>
-)
-
-val sampleHistorySections = listOf(
-    ReadingSection(
-        dateHeader = "Hari ini, 23 November",
-        items = listOf(
-            ReadingHistoryItem(
-                id = "1",
-                title = "Seni Melambat",
-                author = "AYU LESTARI",
-                time = "20.42",
-                progressText = "Progres 128 / 320 hal.",
-                statusText = "Lihat buku",
-                isCompleted = false,
-                isFavorite = true,
-                coverBgColor = Color(0xFFC8D5B9),
-                coverAccentColor = Color(0xFF3E5238)
-            )
-        )
-    ),
-    ReadingSection(
-        dateHeader = "Kemarin, 22 November",
-        items = listOf(
-            ReadingHistoryItem(
-                id = "2",
-                title = "Pulang ke Diri",
-                author = "RAMA PUTRA",
-                time = "19.15",
-                progressText = "Progres 60 / 240 hal.",
-                statusText = "Lihat buku",
-                isCompleted = false,
-                isFavorite = false,
-                coverBgColor = Color(0xFFB3C0C7),
-                coverAccentColor = Color(0xFF3A4A54)
-            )
-        )
-    ),
-    ReadingSection(
-        dateHeader = "21 November",
-        items = listOf(
-            ReadingHistoryItem(
-                id = "3",
-                title = "Ruang Sunyi",
-                author = "DIMAS WIJAYA",
-                time = "21.08",
-                progressText = "Halaman 216 dari 216",
-                statusText = "Selesai dibaca",
-                isCompleted = true,
-                isFavorite = false,
-                coverBgColor = Color(0xFFB56347),
-                coverAccentColor = Color(0xFF632D1B)
-            )
-        )
-    )
-)
-
 @Composable
 fun RiwayatScreen(
-    booksCount: Int = 3,
-    pagesCount: Int = 246,
-    sections: List<ReadingSection> = sampleHistorySections,
-    selectedFilter: String = "Bulan ini",
-    onFilterClick: () -> Unit = {},
-    onBookClick: (ReadingHistoryItem) -> Unit = {},
+    vm: RiwayatViewModel = viewModel(),
+    onLogClick: (ReadingLog) -> Unit = {},
 ) {
+    val logs by vm.logs.collectAsState()
+    val booksCount by vm.booksCount.collectAsState()
+    val totalPagesRead by vm.totalPagesRead.collectAsState()
+    val selectedFilter by vm.selectedFilter.collectAsState()
+    val isLoading by vm.isLoading.collectAsState()
+    val error by vm.error.collectAsState()
+
+    val filterOptions = listOf("Bulan ini", "Semua")
+    var isDropdownExpanded by remember { mutableStateOf(false) }
+
+    val groupedLogs = remember(logs) {
+        logs.groupBy { it.recordedAt.toHistorySectionHeader() }
+    }
+
+    LifecycleResumeEffect(Unit) {
+        vm.fetchLogs()
+        onPauseOrDispose { }
+    }
+
     Scaffold(
         containerColor = BgCream,
     ) { innerPadding ->
@@ -151,41 +97,120 @@ fun RiwayatScreen(
                 }
             }
 
-            // Filter Dropdown Pill ("Bulan ini")
+            // Filter Dropdown Pill
             item {
-                FilterDropdownChip(
-                    label = selectedFilter,
-                    onClick = onFilterClick
-                )
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    FilterDropdownChip(
+                        label = selectedFilter,
+                        onClick = { isDropdownExpanded = true }
+                    )
+                    DropdownMenu(
+                        expanded = isDropdownExpanded,
+                        onDismissRequest = { isDropdownExpanded = false }
+                    ) {
+                        filterOptions.forEach { option ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = option,
+                                        style = AppTextStyles.descriptionSB,
+                                        color = TextDark
+                                    )
+                                },
+                                onClick = {
+                                    vm.selectFilter(option)
+                                    isDropdownExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
             }
 
             // Summary Card Hijau Tua
             item {
                 ReadingSummaryCard(
                     booksCount = booksCount,
-                    pagesCount = pagesCount
+                    pagesCount = totalPagesRead,
+                    filterLabel = selectedFilter
                 )
             }
 
             // Section per Tanggal
-            sections.forEach { section ->
-                item(key = section.dateHeader) {
+            if (isLoading) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = ForestGreen)
+                    }
+                }
+            } else if (error != null) {
+                item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = CardWhite,
+                        border = BorderStroke(1.dp, BorderSoft)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = error ?: "Terjadi kesalahan",
+                                style = AppTextStyles.description,
+                                color = TextDark
+                            )
+                            TextButton(
+                                onClick = {
+                                    vm.clearError()
+                                    vm.fetchLogs()
+                                },
+                                contentPadding = PaddingValues(0.dp)
+                            ) {
+                                Text(
+                                    text = "Coba lagi",
+                                    style = AppTextStyles.descriptionSB,
+                                    color = ForestGreen
+                                )
+                            }
+                        }
+                    }
+                }
+            } else if (groupedLogs.isEmpty()) {
+                item {
                     Text(
-                        text = section.dateHeader,
-                        style = AppTextStyles.descriptionSB,
-                        color = TextDark,
-                        modifier = Modifier.padding(top = 4.dp)
+                        text = "Belum ada riwayat yang tercatat.",
+                        style = AppTextStyles.description,
+                        color = TextMuted,
+                        modifier = Modifier.padding(vertical = 12.dp)
                     )
                 }
+            } else {
+                // Section per Tanggal (recordedAt)
+                groupedLogs.forEach { (dateHeader, itemsInDate) ->
+                    item(key = dateHeader) {
+                        Text(
+                            text = dateHeader,
+                            style = AppTextStyles.descriptionSB,
+                            color = TextDark,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
 
-                items(
-                    items = section.items,
-                    key = { it.id }
-                ) { bookItem ->
-                    ReadingHistoryCard(
-                        item = bookItem,
-                        onClick = { onBookClick(bookItem) }
-                    )
+                    items(
+                        items = itemsInDate,
+                        key = { it.id }
+                    ) { logItem ->
+                        ReadingHistoryCard(
+                            log = logItem,
+                            onClick = { onLogClick(logItem) }
+                        )
+                    }
                 }
             }
         }
@@ -243,8 +268,11 @@ private fun FilterDropdownChip(
 @Composable
 private fun ReadingSummaryCard(
     booksCount: Int,
-    pagesCount: Int
+    pagesCount: Int,
+    filterLabel: String
 ) {
+    val periodSubtitle = if (filterLabel == "Semua") "dibaca keseluruhan" else "dibaca bulan ini"
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
@@ -269,7 +297,7 @@ private fun ReadingSummaryCard(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "dibaca bulan ini",
+                    text = periodSubtitle,
                     fontFamily = InterFontFamily,
                     fontSize = 10.sp,
                     color = Color.White.copy(alpha = 0.78f)
@@ -311,7 +339,7 @@ private fun ReadingSummaryCard(
 
 @Composable
 private fun ReadingHistoryCard(
-    item: ReadingHistoryItem,
+    log: ReadingLog,
     onClick: () -> Unit
 ) {
     Surface(
@@ -331,8 +359,8 @@ private fun ReadingHistoryCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             BookCover(
-                bgColor = item.coverBgColor,
-                accentColor = item.coverAccentColor
+                bgColor = ForestGreenLight,
+                accentColor = AccentGreenText
             )
 
             Spacer(modifier = Modifier.width(14.dp))
@@ -341,8 +369,9 @@ private fun ReadingHistoryCard(
             Column(
                 modifier = Modifier.weight(1f),
             ) {
+
                 Text(
-                    text = item.title,
+                    text = log.title,
                     fontFamily = LoraFontFamily,
                     fontSize = 16.sp,
                     color = TextDark,
@@ -351,7 +380,7 @@ private fun ReadingHistoryCard(
                 )
 
                 Text(
-                    text = "${item.time}  •  ${item.progressText}",
+                    text = "${log.recordedAt?.toFormattedTime() ?: "--.--"}  •  Progres ${log.pageReached} / ${log.totalPages} hal.",
                     fontFamily = InterFontFamily,
                     fontSize = 10.sp,
                     color = TextMuted,
@@ -360,16 +389,16 @@ private fun ReadingHistoryCard(
                 )
 
                 Text(
-                    text = item.statusText,
+                    text = if (log.isCompleted) "Selesai dibaca" else "Sedang dibaca",
                     fontFamily = InterFontFamily,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
-                    color = if (item.isCompleted) AccentGreenText else TextDark
+                    color = if (log.isCompleted) AccentGreenText else TextDark
                 )
             }
 
             // Ikon Centang Jika Selesai Dibaca
-            if (item.isCompleted) {
+            if (log.isCompleted) {
                 Spacer(modifier = Modifier.width(4.dp))
                 Icon(
                     imageVector = Icons.Rounded.Check,

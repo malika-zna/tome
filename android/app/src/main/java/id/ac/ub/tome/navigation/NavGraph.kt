@@ -21,6 +21,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import id.ac.ub.tome.fitur_buka_riwayat.ui.PenandaTerakhirScreen
 import id.ac.ub.tome.fitur_buka_riwayat.ui.RiwayatScreen
 import id.ac.ub.tome.fitur_favorit_bulanan.ui.FavoritScreen
@@ -106,23 +107,35 @@ fun TomeNavGraph() {
 
             composable<HistoryRoute> {
                 RiwayatScreen(
-                    onBookClick = { bookId -> // sesuaikan nama parameter callback di RiwayatScreen
-                        navController.navigate(BookDetailRoute(bookId = bookId.toString()))
+                    onLogClick = { readingLog ->
+                        navController.navigate(BookDetailRoute(bookId = readingLog.bookId.toString()))
                     }
                 )
             }
 
-            composable<BookDetailRoute> {
+            composable<BookDetailRoute> {backStackEntry ->
+                val route: BookDetailRoute = backStackEntry.toRoute()
+                val bookId = route.bookId.toIntOrNull() ?: 0
+
                 PenandaTerakhirScreen(
+                    bookId = bookId,
                     onBackClick = { navController.popBackStack() },
-                    onContinueReadingClick = { navController.navigate(ReadBookRoute(bookId = "1"))}
+                    onContinueReadingClick = { statusBadge ->
+                        navController.navigate(ReadBookRoute(bookId = route.bookId, statusBadge = statusBadge))
+                    }
                 )
             }
 
-            composable<ReadBookRoute> {
+            composable<ReadBookRoute> {backStackEntry ->
+                val route: ReadBookRoute = backStackEntry.toRoute()
+                val bookId = route.bookId.toIntOrNull() ?: 0
+                val statusBadge = route.statusBadge
+
                 ProgresScreen(
+                    bookId = bookId,
+                    statusBadge = statusBadge,
                     onBackClick = { navController.popBackStack() },
-                    onPauseReadingClick = { navController.popBackStack()}
+                    onPauseReadingClick = { navController.popBackStack() }
                 )
             }
         }
