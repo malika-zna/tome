@@ -82,12 +82,16 @@ fun TomeNavGraph() {
         ) {
             composable<HomeRoute> {
                 HomeScreen(
-                    onClickAdd = { navController.navigate(AddRoute) }
+                    onClickAdd = { navController.navigate(AddRoute) },
+                    onBookClick = { bookId -> navController.navigate(BookDetailRoute(bookId = bookId.toString())) }
                 )
             }
 
             composable<CollectionRoute> {
-                KoleksiScreen()
+                KoleksiScreen(
+                    onClickAdd = { navController.navigate(AddRoute) },
+                    onBookClick = { bookId -> navController.navigate(BookDetailRoute(bookId = bookId.toString())) }
+                )
             }
 
             composable<AddRoute> {
@@ -102,7 +106,9 @@ fun TomeNavGraph() {
             }
 
             composable<FavoriteRoute> {
-                FavoritScreen()
+                FavoritScreen(
+                    onBookClick = { bookId -> navController.navigate(BookDetailRoute(bookId = bookId.toString())) }
+                )
             }
 
             composable<HistoryRoute> {
