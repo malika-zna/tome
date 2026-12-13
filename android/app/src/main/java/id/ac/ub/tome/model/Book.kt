@@ -6,6 +6,5 @@ data class Book(
     val author: String = "",
     val totalPages: Int = 0,
     val currentPage: Int = 0,
-    val isFavorite: Boolean = false,
-    val updatedAt: String? = null
+    val isFavorite: Boolean = false
 )

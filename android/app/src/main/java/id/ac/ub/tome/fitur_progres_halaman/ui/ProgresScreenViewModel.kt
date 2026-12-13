@@ -41,6 +41,8 @@ class ProgresScreenViewModel : ViewModel() {
 
         val log = ReadingLog(
             bookId = bookId,
+            title = book.value?.title ?: "",
+            author = book.value?.author ?: "",
             totalPages = totalPages,
             pageReached = pageReached,
             pagesRead = pagesRead,

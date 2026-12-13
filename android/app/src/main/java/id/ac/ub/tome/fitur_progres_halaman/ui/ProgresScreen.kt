@@ -62,7 +62,7 @@ fun ProgresScreen(
         containerColor = BgCream,
         topBar = {
             TopBar(
-                title = "Progres Membaca",
+                title = "Sesi Membaca",
                 onBackClick = onBackClick,
             )
         },

@@ -118,7 +118,7 @@ fun String?.toHistorySectionHeader(): String {
         .setLanguage("id")
         .setRegion("ID")
         .build()
-    val datePart = SimpleDateFormat("d MMMM", localeId).format(date)
+    val datePart = SimpleDateFormat("d MMMM YYYY", localeId).format(date)
 
     val targetCal = Calendar.getInstance().apply { time = date }
     val todayCal = Calendar.getInstance()

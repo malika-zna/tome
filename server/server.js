@@ -19,6 +19,9 @@ const pool = mysql.createPool({
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
+  waitForConnections: true,
+  connectionLimit: 10,
+  allowPublicKeyRetrieval: true,
 });
 
 // MySQL menyimpan BOOLEAN sebagai TINYINT(1), jadi nilainya 0/1.
@@ -47,14 +50,18 @@ const toReadingLog = (row) => ({
 
 // GET /api/books
 app.get('/api/books', async (req, res) => {
+  const label = `GET /api/books ${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   try {
+    console.time(label);
     const [rows] = await pool.query(
       `SELECT id, title, author, total_pages, current_page, is_favorite, updated_at
        FROM books
        ORDER BY updated_at DESC, id DESC`
     );
+    console.timeEnd(label);
     res.json(rows.map(toBook));
   } catch (err) {
+    console.timeEnd(label);
     console.error(err);
     res.status(500).json({ message: 'Database error' });
   }
