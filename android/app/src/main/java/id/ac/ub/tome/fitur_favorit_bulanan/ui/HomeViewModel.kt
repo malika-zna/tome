@@ -32,7 +32,7 @@ class HomeViewModel : ViewModel() {
             _uiState.update { it.copy(isLoading = true, error = null, greeting = getGreetingText()) }
             try {
                 val booksResponse = api.getBooks()
-                val logsResponse = api.getReadingLogs("month")
+                val logsResponse = api.getReadingLogs("last30days")
 
                 val books = if (booksResponse.isSuccessful) booksResponse.body() ?: emptyList() else emptyList()
                 val summary = if (logsResponse.isSuccessful) logsResponse.body()?.summary else null

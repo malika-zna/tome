@@ -105,6 +105,14 @@ app.post('/api/books', async (req, res) => {
       ]
     );
 
+    if (fixedCurrentPage > 0) {
+      await pool.query(
+        `INSERT INTO reading_logs (book_id, page_reached, pages_read, is_completed)
+         VALUES (?, ?, ?, ?)`,
+        [result.insertId, fixedCurrentPage, fixedCurrentPage, fixedCurrentPage >= fixedTotalPages]
+      );
+    }
+
     const [rows] = await pool.query(
       `SELECT id, title, author, total_pages, current_page, is_favorite, updated_at
        FROM books WHERE id = ?`,
@@ -224,11 +232,22 @@ app.delete('/api/books/:id', async (req, res) => {
 
 // GET /api/reading-logs
 app.get('/api/reading-logs', async (req, res) => {
-  const period = req.query.period === 'all' ? 'all' : 'month';
-  const whereClause =
-    period === 'all'
-      ? ''
-      : 'WHERE YEAR(rl.recorded_at) = YEAR(CURDATE()) AND MONTH(rl.recorded_at) = MONTH(CURDATE())';
+  const rawPeriod = req.query.period ? String(req.query.period).trim() : 'month';
+  let whereClause = '';
+  let queryParams = [];
+
+  if (rawPeriod === 'all') {
+    whereClause = '';
+  } else if (['last30days', '30days', 'last30', '1month'].includes(rawPeriod)) {
+    whereClause = 'WHERE rl.recorded_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)';
+  } else if (/^\d{4}-\d{2}$/.test(rawPeriod)) {
+    const [year, month] = rawPeriod.split('-').map(Number);
+    whereClause = 'WHERE YEAR(rl.recorded_at) = ? AND MONTH(rl.recorded_at) = ?';
+    queryParams = [year, month];
+  } else {
+    // Default 'month' -> calendar month
+    whereClause = 'WHERE YEAR(rl.recorded_at) = YEAR(CURDATE()) AND MONTH(rl.recorded_at) = MONTH(CURDATE())';
+  }
 
   try {
     const [logs] = await pool.query(
@@ -245,7 +264,8 @@ app.get('/api/reading-logs', async (req, res) => {
        FROM reading_logs rl
        INNER JOIN books b ON b.id = rl.book_id
        ${whereClause}
-       ORDER BY rl.recorded_at DESC, rl.id DESC`
+       ORDER BY rl.recorded_at DESC, rl.id DESC`,
+      queryParams
     );
 
     const [summaryRows] = await pool.query(
@@ -253,11 +273,12 @@ app.get('/api/reading-logs', async (req, res) => {
          COUNT(DISTINCT rl.book_id) AS booksCount,
          COALESCE(SUM(rl.pages_read), 0) AS totalPagesRead
        FROM reading_logs rl
-       ${whereClause}`
+       ${whereClause}`,
+      queryParams
     );
 
     res.json({
-      period,
+      period: rawPeriod,
       summary: {
         booksCount: Number(summaryRows[0]?.booksCount ?? 0),
         totalPagesRead: Number(summaryRows[0]?.totalPagesRead ?? 0),
