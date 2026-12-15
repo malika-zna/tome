@@ -24,31 +24,27 @@ fun BottomButton(
     title: String,
     onClick: () -> Unit
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().background(BgCream)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 14.dp)
     ) {
-        Box(
+        Button(
+            onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 14.dp)
+                .height(54.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = ForestGreen,
+                contentColor = Color.White
+            )
         ) {
-            Button(
-                onClick = onClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = ForestGreen,
-                    contentColor = Color.White
-                )
-            ) {
-                Text(
-                    text = title,
-                    style = AppTextStyles.bottomButton
-                )
-            }
+            Text(
+                text = title,
+                style = AppTextStyles.bottomButton
+            )
         }
     }
 }

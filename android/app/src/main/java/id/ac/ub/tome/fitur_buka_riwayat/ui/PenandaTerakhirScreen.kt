@@ -2,6 +2,7 @@ package id.ac.ub.tome.fitur_buka_riwayat.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -69,7 +70,6 @@ fun PenandaTerakhirScreen(
     }
 
     Scaffold(
-        containerColor = BgCream,
         topBar = {
             TopBar(
                 onBackClick = onBackClick,
@@ -78,6 +78,7 @@ fun PenandaTerakhirScreen(
         },
         bottomBar = {
             Surface(
+                shadowElevation = 8.dp,
                 color = BgCream,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -106,34 +107,31 @@ fun PenandaTerakhirScreen(
                     CircularProgressIndicator(color = ForestGreen)
                 }
             } else if (error != null || book == null) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    color = CardWhite,
-                    border = BorderStroke(1.dp, BorderSoft)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(color = CardWhite, shape = RoundedCornerShape(14.dp))
+                        .border(width = 1.dp, color = BorderSoft, shape = RoundedCornerShape(14.dp))
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    Text(
+                        text = error ?: "Terjadi kesalahan",
+                        style = AppTextStyles.description,
+                        color = TextDark
+                    )
+                    TextButton(
+                        onClick = {
+                            vm.clearError()
+                            vm.loadBookDetail(bookId)
+                        },
+                        contentPadding = PaddingValues(0.dp)
                     ) {
                         Text(
-                            text = error ?: "Terjadi kesalahan",
-                            style = AppTextStyles.description,
-                            color = TextDark
+                            text = "Coba lagi",
+                            style = AppTextStyles.descriptionSB,
+                            color = ForestGreen
                         )
-                        TextButton(
-                            onClick = {
-                                vm.clearError()
-                                vm.loadBookDetail(bookId)
-                            },
-                            contentPadding = PaddingValues(0.dp)
-                        ) {
-                            Text(
-                                text = "Coba lagi",
-                                style = AppTextStyles.descriptionSB,
-                                color = ForestGreen
-                            )
-                        }
                     }
                 }
             } else {

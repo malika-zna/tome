@@ -3,6 +3,7 @@ package id.ac.ub.tome.fitur_buka_riwayat.ui
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -38,6 +39,8 @@ import id.ac.ub.tome.ui.theme.InterFontFamily
 import id.ac.ub.tome.ui.theme.LoraFontFamily
 import id.ac.ub.tome.ui.theme.TextDark
 import id.ac.ub.tome.ui.theme.TextMuted
+import kotlin.collections.component1
+import kotlin.collections.component2
 
 @Composable
 fun RiwayatScreen(
@@ -63,154 +66,146 @@ fun RiwayatScreen(
         onPauseOrDispose { }
     }
 
-    Scaffold(
-        containerColor = BgCream,
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 20.dp),
-            contentPadding = PaddingValues(top = 0.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Header Eyebrow, Title & Subtitle
-            item {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = "JEJAK HALAMANMU",
-                        style = AppTextStyles.subtitle,
-                        color = TextMuted
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Setiap progres, tercatat.",
-                        style = AppTextStyles.headline,
-                        color = TextDark
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Riwayat bertambah saat kamu menyimpan progres.",
-                        style = AppTextStyles.description,
-                        color = TextMuted
-                    )
-                }
-            }
-
-            // Filter Dropdown Pill
-            item {
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    FilterDropdownChip(
-                        label = selectedFilter,
-                        onClick = { isDropdownExpanded = true }
-                    )
-                    DropdownMenu(
-                        expanded = isDropdownExpanded,
-                        onDismissRequest = { isDropdownExpanded = false }
-                    ) {
-                        filterOptions.forEach { option ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = option,
-                                        style = AppTextStyles.descriptionSB,
-                                        color = TextDark
-                                    )
-                                },
-                                onClick = {
-                                    vm.selectFilter(option)
-                                    isDropdownExpanded = false
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Summary Card Hijau Tua
-            item {
-                ReadingSummaryCard(
-                    booksCount = booksCount,
-                    pagesCount = totalPagesRead,
-                    filterLabel = selectedFilter
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp),
+        contentPadding = PaddingValues(vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Header Eyebrow, Title & Subtitle
+        item {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "JEJAK HALAMANMU",
+                    style = AppTextStyles.subtitle,
+                    color = TextMuted
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Setiap progres, tercatat.",
+                    style = AppTextStyles.headline,
+                    color = TextDark
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Riwayat bertambah saat kamu menyimpan progres.",
+                    style = AppTextStyles.description,
+                    color = TextMuted
                 )
             }
+        }
 
-            // Section per Tanggal
-            if (isLoading) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 24.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = ForestGreen)
-                    }
-                }
-            } else if (error != null) {
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        color = CardWhite,
-                        border = BorderStroke(1.dp, BorderSoft)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = error ?: "Terjadi kesalahan",
-                                style = AppTextStyles.description,
-                                color = TextDark
-                            )
-                            TextButton(
-                                onClick = {
-                                    vm.clearError()
-                                    vm.fetchLogs()
-                                },
-                                contentPadding = PaddingValues(0.dp)
-                            ) {
+        // Filter Dropdown Pill
+        item {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                FilterDropdownChip(
+                    label = selectedFilter,
+                    onClick = { isDropdownExpanded = true }
+                )
+                DropdownMenu(
+                    expanded = isDropdownExpanded,
+                    onDismissRequest = { isDropdownExpanded = false }
+                ) {
+                    filterOptions.forEach { option ->
+                        DropdownMenuItem(
+                            text = {
                                 Text(
-                                    text = "Coba lagi",
+                                    text = option,
                                     style = AppTextStyles.descriptionSB,
-                                    color = ForestGreen
+                                    color = TextDark
                                 )
+                            },
+                            onClick = {
+                                vm.selectFilter(option)
+                                isDropdownExpanded = false
                             }
-                        }
+                        )
                     }
                 }
-            } else if (groupedLogs.isEmpty()) {
-                item {
+            }
+        }
+
+        // Summary Card Hijau Tua
+        item {
+            ReadingSummaryCard(
+                booksCount = booksCount,
+                pagesCount = totalPagesRead,
+                filterLabel = selectedFilter
+            )
+        }
+
+        // Section per Tanggal
+        if (isLoading) {
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = ForestGreen)
+                }
+            }
+        } else if (error != null) {
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(color = CardWhite, shape = RoundedCornerShape(14.dp))
+                        .border(width = 1.dp, color = BorderSoft, shape = RoundedCornerShape(14.dp))
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(
-                        text = "Belum ada riwayat yang tercatat.",
+                        text = error ?: "Terjadi kesalahan",
                         style = AppTextStyles.description,
-                        color = TextMuted,
-                        modifier = Modifier.padding(vertical = 12.dp)
+                        color = TextDark
+                    )
+                    TextButton(
+                        onClick = {
+                            vm.clearError()
+                            vm.fetchLogs()
+                        },
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text(
+                            text = "Coba lagi",
+                            style = AppTextStyles.descriptionSB,
+                            color = ForestGreen
+                        )
+                    }
+                }
+            }
+        } else if (groupedLogs.isEmpty()) {
+            item {
+                Text(
+                    text = "Belum ada riwayat yang tercatat.",
+                    style = AppTextStyles.description,
+                    color = TextMuted,
+                    modifier = Modifier.padding(vertical = 12.dp)
+                )
+            }
+        } else {
+            // Section per Tanggal (recordedAt)
+            groupedLogs.forEach { (dateHeader, itemsInDate) ->
+                item(key = dateHeader) {
+                    Text(
+                        text = dateHeader,
+                        style = AppTextStyles.descriptionSB,
+                        color = TextDark,
+                        modifier = Modifier.padding(top = 4.dp)
                     )
                 }
-            } else {
-                // Section per Tanggal (recordedAt)
-                groupedLogs.forEach { (dateHeader, itemsInDate) ->
-                    item(key = dateHeader) {
-                        Text(
-                            text = dateHeader,
-                            style = AppTextStyles.descriptionSB,
-                            color = TextDark,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
-                    }
 
-                    items(
-                        items = itemsInDate,
-                        key = { it.id }
-                    ) { logItem ->
-                        ReadingHistoryCard(
-                            log = logItem,
-                            onClick = { onLogClick(logItem) }
-                        )
-                    }
+                items(
+                    items = itemsInDate,
+                    key = { it.id }
+                ) { logItem ->
+                    ReadingHistoryCard(
+                        log = logItem,
+                        onClick = { onLogClick(logItem) }
+                    )
                 }
             }
         }
@@ -393,7 +388,7 @@ private fun ReadingHistoryCard(
                     fontFamily = InterFontFamily,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
-                    color = if (log.isCompleted) AccentGreenText else TextDark
+                    color = TextDark
                 )
             }
 
