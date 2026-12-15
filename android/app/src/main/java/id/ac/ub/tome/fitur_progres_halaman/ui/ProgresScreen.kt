@@ -1,9 +1,12 @@
 package id.ac.ub.tome.fitur_progres_halaman.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -22,12 +25,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import id.ac.ub.tome.fitur_progres_halaman.model.ProgresHalaman
+import id.ac.ub.tome.fitur_progres_halaman.model.StatusSimpan
 import id.ac.ub.tome.shared_ui.BookCover
 import id.ac.ub.tome.shared_ui.BookSummaryInfoCard
 import id.ac.ub.tome.shared_ui.BottomButton
@@ -42,6 +48,9 @@ import id.ac.ub.tome.ui.theme.InterFontFamily
 import id.ac.ub.tome.ui.theme.LoraFontFamily
 import id.ac.ub.tome.ui.theme.TextDark
 import id.ac.ub.tome.ui.theme.TextMuted
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun ProgresScreen(
@@ -53,25 +62,43 @@ fun ProgresScreen(
 ) {
     val isSaving by vm.isSaving.collectAsState()
     val book by vm.book.collectAsState()
+    val progres by vm.progres.collectAsState()
+    val error by vm.error.collectAsState()
 
     LaunchedEffect(bookId) {
         vm.loadBook(bookId)
     }
+
+    // [UC3] Keluar lewat tombol kembali (atas maupun tombol sistem) tetap
+    // menyimpan halaman terakhir terlebih dahulu.
+    val keluar: () -> Unit = { vm.selesaiSesi(dariTombolJeda = false) { onBackClick() } }
+    BackHandler(onBack = keluar)
+
+    val gagalMemuat = !progres.isLoaded && error != null
+    val gagalMenyimpan = progres.statusSimpan == StatusSimpan.GAGAL
 
     Scaffold(
         containerColor = BgCream,
         topBar = {
             TopBar(
                 title = "Sesi Membaca",
-                onBackClick = onBackClick,
+                onBackClick = keluar,
             )
         },
         bottomBar = {
             BottomButton(
-                title = "Jeda membaca",
+                title = when {
+                    gagalMemuat -> "Coba lagi"
+                    isSaving -> "Menyimpan…"
+                    gagalMenyimpan -> "Coba simpan sekarang"
+                    else -> "Jeda membaca"
+                },
                 onClick = {
-                    vm.pauseReading(bookId = bookId) {
-                        onPauseReadingClick()
+                    when {
+                        gagalMemuat -> vm.loadBook(bookId)
+                        isSaving -> Unit
+                        gagalMenyimpan -> vm.cobaSimpanSekarang()
+                        else -> vm.selesaiSesi(dariTombolJeda = true) { onPauseReadingClick() }
                     }
                 }
             )
@@ -91,72 +118,132 @@ fun ProgresScreen(
             book?.let { currentBook ->
                 BookSummaryInfoCard(
                     book = currentBook,
-                    statusBadge = statusBadge
+                    statusBadge = when {
+                        !progres.isLoaded -> statusBadge
+                        progres.isCompleted -> "Selesai dibaca"
+                        else -> "Sedang dibaca"
+                    }
                 )
             }
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // Kartu Kontrol Halaman Saat Ini
-            CurrentPageControlCard(
-                currentPage = 0,
-                totalPages = 100,
-                completionPercentage = 40,
-                progressFraction = 0.4f,
-            )
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            // Pill Auto-Save
-            Surface(
-                shape = CircleShape,
-                color = ForestGreenLight
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Check,
-                        contentDescription = null,
-                        tint = TextDark,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
+            if (!progres.isLoaded) {
+                // Memuat / gagal memuat buku
+                if (error != null) {
                     Text(
-                        text = "Halaman 00 tersimpan otomatis",
-                        fontFamily = InterFontFamily,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = TextDark
+                        text = error ?: "",
+                        style = AppTextStyles.description,
+                        color = TextMuted,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(vertical = 40.dp)
+                    )
+                } else {
+                    CircularProgressIndicator(
+                        color = ForestGreen,
+                        modifier = Modifier.padding(vertical = 40.dp)
                     )
                 }
+            } else {
+
+                // Kartu Kontrol Halaman Saat Ini
+                CurrentPageControlCard(
+                    currentPage = progres.currentPage,
+                    totalPages = progres.totalPages,
+                    completionPercentage = progres.percentage,
+                    progressFraction = progres.fraction,
+                    onPrevious = vm::halamanSebelumnya,
+                    onNext = vm::halamanBerikutnya,
+                    onSeek = vm::geserKe,
+                )
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                // Pill Auto-Save
+                StatusSimpanPill(progres = progres)
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Text(
+                    text = when {
+                        gagalMenyimpan -> "Koneksi terputus. Disimpan ulang otomatis."
+                        progres.isCompleted -> "Buku selesai! Geser kembali untuk membaca ulang."
+                        else -> "Kembali nanti? Lanjut dari halaman ${progres.currentPage}."
+                    },
+                    style = AppTextStyles.description,
+                    color = TextDark,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = if (gagalMenyimpan) {
+                        "Mencoba lagi tiap 5 detik…"
+                    } else {
+                        "${tanggalHariIni()}  •  Sesi Membaca"
+                    },
+                    fontFamily = InterFontFamily,
+                    fontSize = 10.sp,
+                    color = TextMuted,
+                    textAlign = TextAlign.Center
+                )
             }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Text(
-                text = "Kembali nanti? Lanjut dari halaman 00.",
-                style = AppTextStyles.description,
-                color = TextDark,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = "xx November 2026  •  Sesi Membaca",
-                fontFamily = InterFontFamily,
-                fontSize = 10.sp,
-                color = TextMuted,
-                textAlign = TextAlign.Center
-            )
 
             Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }
+
+// [UC3] Warna peringatan untuk kondisi gagal menyimpan (sesuai desain Figma "UC3 · Gagal menyimpan").
+private val WarningBg = Color(0xFFFBEFDC)
+private val WarningText = Color(0xFF8D550D)
+
+@Composable
+private fun StatusSimpanPill(progres: ProgresHalaman) {
+    val gagal = progres.statusSimpan == StatusSimpan.GAGAL
+    val (label, showCheck) = when (progres.statusSimpan) {
+        StatusSimpan.GAGAL -> "!  Halaman ${progres.currentPage} belum tersimpan" to false
+        StatusSimpan.MENYIMPAN -> "Menyimpan halaman ${progres.currentPage}…" to false
+        StatusSimpan.TERSIMPAN ->
+            if (progres.isCompleted) "Tercatat selesai otomatis" to true
+            else "Halaman ${progres.currentPage} tersimpan otomatis" to true
+        StatusSimpan.BELUM_ADA ->
+            if (progres.isFirstSession) "Penanda akan tersimpan otomatis" to false
+            else "Halaman ${progres.currentPage} tersimpan otomatis" to true
+    }
+
+    Surface(
+        shape = CircleShape,
+        color = if (gagal) WarningBg else ForestGreenLight
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            if (showCheck) {
+                Icon(
+                    imageVector = Icons.Rounded.Check,
+                    contentDescription = null,
+                    tint = TextDark,
+                    modifier = Modifier.size(14.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+            }
+            Text(
+                text = label,
+                fontFamily = InterFontFamily,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium,
+                color = if (gagal) WarningText else TextDark
+            )
+        }
+    }
+}
+
+private fun tanggalHariIni(): String =
+    SimpleDateFormat("d MMMM yyyy", Locale.forLanguageTag("id-ID")).format(Date())
 
 @Composable
 private fun BookHeaderCard(
@@ -230,7 +317,11 @@ private fun CurrentPageControlCard(
     totalPages: Int,
     completionPercentage: Int,
     progressFraction: Float,
+    onPrevious: () -> Unit = {},
+    onNext: () -> Unit = {},
+    onSeek: (Float) -> Unit = {},
 ) {
+    val latestOnSeek by rememberUpdatedState(onSeek)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -262,7 +353,7 @@ private fun CurrentPageControlCard(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .clickable(enabled = currentPage > 1, onClick = {}),
+                        .clickable(enabled = currentPage > 1, onClick = onPrevious),
                     shape = CircleShape,
                     color = ForestGreenLight
                 ) {
@@ -289,7 +380,7 @@ private fun CurrentPageControlCard(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .clickable(enabled = currentPage < totalPages, onClick = { }),
+                        .clickable(enabled = currentPage < totalPages, onClick = onNext),
                     shape = CircleShape,
                     color = ForestGreenLight
                 ) {
@@ -331,13 +422,25 @@ private fun CurrentPageControlCard(
             Spacer(modifier = Modifier.height(22.dp))
 
             // Track Progres dengan Penanda Lingkaran Jeda/Lanjut
+            val markerSize = 32.dp
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(36.dp),
+                    .height(36.dp)
+                    // [UC3] Ketuk atau geser track untuk memindahkan penanda halaman.
+                    .pointerInput(Unit) {
+                        detectTapGestures { offset ->
+                            latestOnSeek(trackFraction(offset.x, size.width.toFloat(), markerSize.toPx()))
+                        }
+                    }
+                    .pointerInput(Unit) {
+                        detectHorizontalDragGestures { change, _ ->
+                            change.consume()
+                            latestOnSeek(trackFraction(change.position.x, size.width.toFloat(), markerSize.toPx()))
+                        }
+                    },
                 contentAlignment = Alignment.CenterStart
             ) {
-                val markerSize = 32.dp
                 val usableWidth = maxWidth - markerSize
                 val markerOffsetX = usableWidth * progressFraction
 
@@ -367,8 +470,7 @@ private fun CurrentPageControlCard(
                     modifier = Modifier
                         .offset(x = markerOffsetX)
                         .size(markerSize)
-                        .clip(CircleShape)
-                        .clickable(onClick = {}),
+                        .clip(CircleShape),
                     shape = CircleShape,
                     color = ForestGreen
                 ) {
@@ -413,4 +515,10 @@ private fun CurrentPageControlCard(
             )
         }
     }
+}
+
+/** Mengubah posisi sentuh pada track menjadi pecahan 0f..1f. */
+private fun trackFraction(x: Float, width: Float, markerPx: Float): Float {
+    val usable = (width - markerPx).coerceAtLeast(1f)
+    return ((x - markerPx / 2f) / usable).coerceIn(0f, 1f)
 }
