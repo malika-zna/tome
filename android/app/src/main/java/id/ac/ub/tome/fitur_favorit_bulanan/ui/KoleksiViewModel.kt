@@ -32,7 +32,8 @@ class KoleksiViewModel : ViewModel() {
             try {
                 val response = api.getBooks()
                 if (response.isSuccessful) {
-                    val books = response.body() ?: emptyList()
+                    val apiBooks = response.body() ?: emptyList()
+                    val books = if (apiBooks.isEmpty()) getFallbackBooks() else apiBooks
                     withContext(Dispatchers.Main) {
                         _uiState.update { it.copy(isLoading = false, books = books) }
                     }

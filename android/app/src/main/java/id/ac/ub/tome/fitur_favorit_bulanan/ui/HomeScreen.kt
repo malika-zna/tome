@@ -34,9 +34,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import id.ac.ub.tome.fitur_favorit_bulanan.ui.components.HomeFeaturedBookCard
 import id.ac.ub.tome.fitur_favorit_bulanan.ui.components.PermissionBanner
 import id.ac.ub.tome.fitur_favorit_bulanan.ui.components.ReadingActivityCard
-import id.ac.ub.tome.fitur_favorit_bulanan.ui.components.SensorStatusWidget
 import id.ac.ub.tome.model.Book
-import id.ac.ub.tome.sensor.rememberSensorState
 import id.ac.ub.tome.ui.theme.BgCream
 import id.ac.ub.tome.ui.theme.ForestGreen
 import id.ac.ub.tome.ui.theme.InterFontFamily
@@ -52,13 +50,6 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
-
-    // Sensor handling: light level & shake to refresh
-    val lightLux by rememberSensorState(
-        onShake = {
-            viewModel.loadHomeData()
-        }
-    )
 
     Box(
         modifier = Modifier
@@ -123,11 +114,6 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
-                // Item 1: Sensor & Permission
-                item {
-                    SensorStatusWidget(lightLux = lightLux)
-                }
-
                 item {
                     PermissionBanner()
                 }

@@ -34,8 +34,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import id.ac.ub.tome.fitur_favorit_bulanan.ui.components.FavoritBookItemRow
 import id.ac.ub.tome.fitur_favorit_bulanan.ui.components.MonthSelectorDropdown
 import id.ac.ub.tome.fitur_favorit_bulanan.ui.components.PermissionBanner
-import id.ac.ub.tome.fitur_favorit_bulanan.ui.components.SensorStatusWidget
-import id.ac.ub.tome.sensor.rememberSensorState
 import id.ac.ub.tome.ui.theme.BgCream
 import id.ac.ub.tome.ui.theme.ForestGreen
 import id.ac.ub.tome.ui.theme.ForestGreenLight
@@ -51,12 +49,6 @@ fun FavoritScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
-
-    val lightLux by rememberSensorState(
-        onShake = {
-            viewModel.loadFavorites()
-        }
-    )
 
     Box(
         modifier = Modifier
@@ -141,11 +133,7 @@ fun FavoritScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            SensorStatusWidget(lightLux = lightLux)
-
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             if (uiState.isLoading) {
                 Box(

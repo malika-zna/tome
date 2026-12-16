@@ -36,8 +36,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import id.ac.ub.tome.fitur_favorit_bulanan.ui.components.KoleksiBookItem
 import id.ac.ub.tome.fitur_favorit_bulanan.ui.components.PermissionBanner
-import id.ac.ub.tome.fitur_favorit_bulanan.ui.components.SensorStatusWidget
-import id.ac.ub.tome.sensor.rememberSensorState
 import id.ac.ub.tome.ui.theme.BgCream
 import id.ac.ub.tome.ui.theme.ForestGreen
 import id.ac.ub.tome.ui.theme.InterFontFamily
@@ -53,12 +51,6 @@ fun KoleksiScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val gridState = rememberLazyGridState()
-
-    val lightLux by rememberSensorState(
-        onShake = {
-            viewModel.loadCollection()
-        }
-    )
 
     Box(
         modifier = Modifier
@@ -125,11 +117,7 @@ fun KoleksiScreen(
                 color = TextMuted
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            SensorStatusWidget(lightLux = lightLux)
-
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             if (uiState.isLoading) {
                 Box(

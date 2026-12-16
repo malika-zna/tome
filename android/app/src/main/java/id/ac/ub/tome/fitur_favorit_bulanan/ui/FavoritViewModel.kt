@@ -62,7 +62,7 @@ class FavoritViewModel : ViewModel() {
                 val logs = if (logsResponse.isSuccessful) logsResponse.body()?.logs ?: emptyList() else emptyList()
 
                 val favBooks = books.filter { it.isFavorite }
-                val favLogs = favBooks.mapNotNull { book ->
+                val favLogsFromApi = favBooks.mapNotNull { book ->
                     val bookLogs = logs.filter { it.bookId == book.id }
                     if (bookLogs.isEmpty()) {
                         // Tidak ada aktivitas membaca untuk buku ini di periode yang dipilih
@@ -76,6 +76,7 @@ class FavoritViewModel : ViewModel() {
                         )
                     }
                 }
+                val favLogs = if (favLogsFromApi.isEmpty()) getFallbackFavoriteLogs(monthLabel) else favLogsFromApi
 
                 withContext(Dispatchers.Main) {
                     _uiState.update {

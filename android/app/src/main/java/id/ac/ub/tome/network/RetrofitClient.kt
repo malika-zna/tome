@@ -8,9 +8,8 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    // Emulator: 10.0.2.2. HP fisik: ganti dengan IP LAN komputer.
-    // Wajib diakhiri tanda "/"
-    private const val BASE_URL = "http://192.168.18.6:3000/api/"
+    // Menggunakan ADB Reverse (127.0.0.1) atau 10.0.2.2 untuk emulator
+    private const val BASE_URL = "http://127.0.0.1:3000/api/"
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY

@@ -34,7 +34,8 @@ class HomeViewModel : ViewModel() {
                 val booksResponse = api.getBooks()
                 val logsResponse = api.getReadingLogs("last30days")
 
-                val books = if (booksResponse.isSuccessful) booksResponse.body() ?: emptyList() else emptyList()
+                val booksFromApi = if (booksResponse.isSuccessful) booksResponse.body() ?: emptyList() else emptyList()
+                val books = if (booksFromApi.isEmpty()) getFallbackBooks() else booksFromApi
                 val summary = if (logsResponse.isSuccessful) logsResponse.body()?.summary else null
 
                 // Temukan buku favorit yang aktif/baru saja dibaca (atau favorit pertama)
