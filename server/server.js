@@ -19,6 +19,9 @@ const pool = mysql.createPool({
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
+  waitForConnections: true,
+  connectionLimit: 10,
+  allowPublicKeyRetrieval: true,
 });
 
 // MySQL menyimpan BOOLEAN sebagai TINYINT(1), jadi nilainya 0/1.
@@ -47,14 +50,18 @@ const toReadingLog = (row) => ({
 
 // GET /api/books
 app.get('/api/books', async (req, res) => {
+  const label = `GET /api/books ${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   try {
+    console.time(label);
     const [rows] = await pool.query(
       `SELECT id, title, author, total_pages, current_page, is_favorite, updated_at
        FROM books
        ORDER BY updated_at DESC, id DESC`
     );
+    console.timeEnd(label);
     res.json(rows.map(toBook));
   } catch (err) {
+    console.timeEnd(label);
     console.error(err);
     res.status(500).json({ message: 'Database error' });
   }
@@ -329,6 +336,50 @@ app.post('/api/reading-logs', async (req, res) => {
     );
 
     res.status(201).json(toReadingLog(rows[0]));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Database error' });
+  }
+});
+
+// [UC3] PATCH /api/books/:id/progress
+// Menyimpan halaman terakhir secara otomatis selama sesi membaca.
+// Sengaja TIDAK menulis ke reading_logs: log sesi dicatat satu kali saat sesi
+// berakhir (POST /api/reading-logs), supaya riwayat (UC1) dan total halaman
+// bulanan (UC2) tidak terhitung ganda.
+app.patch('/api/books/:id/progress', async (req, res) => {
+  const id = Number(req.params.id);
+  const currentPage = Number(req.body?.currentPage);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ message: 'invalid book id' });
+  }
+  if (!Number.isInteger(currentPage) || currentPage < 0) {
+    return res.status(400).json({ message: 'currentPage must be a non-negative integer' });
+  }
+
+  try {
+    const [found] = await pool.query(
+      'SELECT id, total_pages FROM books WHERE id = ?',
+      [id]
+    );
+    if (found.length === 0) {
+      return res.status(404).json({ message: 'book not found' });
+    }
+    if (currentPage > Number(found[0].total_pages)) {
+      return res.status(400).json({
+        message: 'currentPage must be an integer between 0 and totalPages',
+      });
+    }
+
+    await pool.query('UPDATE books SET current_page = ? WHERE id = ?', [currentPage, id]);
+
+    const [rows] = await pool.query(
+      `SELECT id, title, author, total_pages, current_page, is_favorite, updated_at
+       FROM books WHERE id = ?`,
+      [id]
+    );
+    res.json(toBook(rows[0]));
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Database error' });
